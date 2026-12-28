@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Toolbar #controls 1`] = `
+exports[`Toolbar > #controls 1`] = `
 <div
   className="Draftail-Toolbar "
   role="toolbar"
@@ -38,7 +38,7 @@ exports[`Toolbar #controls 1`] = `
 </div>
 `;
 
-exports[`Toolbar empty 1`] = `
+exports[`Toolbar > empty 1`] = `
 <div
   className="Draftail-Toolbar "
   role="toolbar"

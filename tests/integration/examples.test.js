@@ -1,14 +1,9 @@
-import { toHaveNoViolations } from "jest-axe";
-
-expect.extend(toHaveNoViolations);
-
-jest.setTimeout(10000);
-
 describe("/storybook/", () => {
   let page;
   beforeAll(async () => {
     page = await global.BROWSER.newPage();
     await page.goto(`${global.ROOT}?id=tests--integration`);
+    await page.waitForSelector('[role="textbox"]');
 
     await page.addScriptTag({ path: require.resolve("axe-core") });
   });
@@ -36,7 +31,7 @@ describe("/storybook/", () => {
           );
         }),
     );
-    expect(result).toHaveNoViolations();
+    expect(result.violations).toEqual([]);
   });
 
   describe("Wagtail features", () => {
@@ -58,7 +53,7 @@ describe("/storybook/", () => {
       await page.click('[name="BOLD"]');
       await page.keyboard.up("ShiftLeft");
       await page.keyboard.press("ArrowRight");
-      await page.waitFor(100);
+      await new Promise((resolve) => setTimeout(resolve, 150));
       const content = await page.evaluate(() =>
         JSON.parse(window.sessionStorage.getItem("integration:content")),
       );
@@ -68,7 +63,7 @@ describe("/storybook/", () => {
 
     it("header-three", async () => {
       await page.type('[role="textbox"]', "### H3");
-      await page.waitFor(100);
+      await new Promise((resolve) => setTimeout(resolve, 150));
       const content = await page.evaluate(() =>
         JSON.parse(window.sessionStorage.getItem("integration:content")),
       );
@@ -78,7 +73,7 @@ describe("/storybook/", () => {
 
     it("unordered-list-item", async () => {
       await page.type('[role="textbox"]', "* UL");
-      await page.waitFor(100);
+      await new Promise((resolve) => setTimeout(resolve, 150));
       const content = await page.evaluate(() =>
         JSON.parse(window.sessionStorage.getItem("integration:content")),
       );
@@ -88,7 +83,7 @@ describe("/storybook/", () => {
 
     it("HORIZONTAL_RULE", async () => {
       await page.type('[role="textbox"]', "---");
-      await page.waitFor(100);
+      await new Promise((resolve) => setTimeout(resolve, 150));
       const content = await page.evaluate(() =>
         JSON.parse(window.sessionStorage.getItem("integration:content")),
       );
@@ -103,7 +98,7 @@ describe("/storybook/", () => {
       await page.keyboard.press("Enter");
       await page.keyboard.up("ShiftLeft");
       await page.type('[role="textbox"]', "lo");
-      await page.waitFor(100);
+      await new Promise((resolve) => setTimeout(resolve, 150));
       const content = await page.evaluate(() =>
         JSON.parse(window.sessionStorage.getItem("integration:content")),
       );
@@ -113,9 +108,12 @@ describe("/storybook/", () => {
 
     it("IMAGE", async () => {
       await page.click('[name="IMAGE"]');
+      await page.waitForFunction(() =>
+        document.activeElement.matches(".modal input"),
+      );
       await page.type(".modal input", "/static/example-lowres-image.jpg");
       await page.keyboard.press("Enter");
-      await page.waitFor(100);
+      await new Promise((resolve) => setTimeout(resolve, 150));
       const content = await page.evaluate(() =>
         JSON.parse(window.sessionStorage.getItem("integration:content")),
       );
@@ -131,9 +129,12 @@ describe("/storybook/", () => {
       }
       await page.keyboard.up("ShiftLeft");
       await page.click('[name="LINK"]');
+      await page.waitForFunction(() =>
+        document.activeElement.matches(".modal input"),
+      );
       await page.type(".modal input", "http://www.example.com/");
       await page.keyboard.press("Enter");
-      await page.waitFor(100);
+      await new Promise((resolve) => setTimeout(resolve, 150));
       const content = await page.evaluate(() =>
         JSON.parse(window.sessionStorage.getItem("integration:content")),
       );

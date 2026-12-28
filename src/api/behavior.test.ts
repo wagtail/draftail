@@ -646,11 +646,11 @@ describe("behavior", () => {
 
   describe("#filterPaste", () => {
     beforeEach(() => {
-      jest.spyOn(DraftFilters, "filterEditorState");
+      vi.spyOn(DraftFilters, "filterEditorState");
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it("works", () => {

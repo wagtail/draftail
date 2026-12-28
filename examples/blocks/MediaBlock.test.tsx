@@ -161,7 +161,7 @@ describe("MediaBlock", () => {
       const target = document.createElement("div");
       document.body.appendChild(target);
 
-      jest.spyOn(target, "getBoundingClientRect");
+      vi.spyOn(target, "getBoundingClientRect");
 
       expect(wrapper.state("tooltip")).toBe(null);
 

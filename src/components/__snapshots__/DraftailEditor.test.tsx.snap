@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`DraftailEditor #maxListNesting renders when 6 1`] = `
+exports[`DraftailEditor > #maxListNesting > renders when 6 1`] = `
 <div
   className="Draftail-Editor"
   data-draftail-editor={true}
@@ -220,7 +220,7 @@ exports[`DraftailEditor #maxListNesting renders when 6 1`] = `
 </div>
 `;
 
-exports[`DraftailEditor #maxListNesting skips when 1 1`] = `
+exports[`DraftailEditor > #maxListNesting > skips when 1 1`] = `
 <div
   className="Draftail-Editor"
   data-draftail-editor={true}
@@ -437,7 +437,7 @@ exports[`DraftailEditor #maxListNesting skips when 1 1`] = `
 </div>
 `;
 
-exports[`DraftailEditor empty 1`] = `
+exports[`DraftailEditor > empty 1`] = `
 <div
   className="Draftail-Editor"
   data-draftail-editor={true}

@@ -1,28 +1,17 @@
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const puppeteer = require("puppeteer");
-const mkdirp = require("mkdirp");
-const express = require("express");
+import express from "express";
+import puppeteer from "puppeteer";
+import { once } from "node:events";
 
-const DIR = path.join(os.tmpdir(), "jest_puppeteer_global_setup");
-
-const IS_WATCH = process.argv.includes("--watch");
-
-module.exports = async () => {
-  global.BROWSER = await puppeteer.launch({
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
-
-  mkdirp.sync(DIR);
-
-  fs.writeFileSync(path.join(DIR, "wsEndpoint"), global.BROWSER.wsEndpoint());
-
-  if (!IS_WATCH) {
-    const app = express();
-
-    app.use("/", express.static(path.join("public")));
-
-    global.SERVER = app.listen(5001);
-  }
-};
+let server;
+beforeAll(async () => {
+  server = express()
+    .use(express.static("storybook-static"))
+    .listen(0, "127.0.0.1");
+  await once(server, "listening");
+  global.ROOT = `http://127.0.0.1:${server.address().port}/iframe.html`;
+  if (!process.env.BOMBADIL) global.BROWSER = await puppeteer.launch();
+});
+afterAll(async () => {
+  await global.BROWSER?.close();
+  server.close();
+});

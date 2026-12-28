@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ToolbarButton #active 1`] = `
+exports[`ToolbarButton > #active 1`] = `
 <button
   className="Draftail-ToolbarButton  Draftail-ToolbarButton--active"
   data-draftail-balloon={null}
@@ -11,7 +11,7 @@ exports[`ToolbarButton #active 1`] = `
 />
 `;
 
-exports[`ToolbarButton #icon 1`] = `
+exports[`ToolbarButton > #icon 1`] = `
 <button
   className="Draftail-ToolbarButton "
   data-draftail-balloon={null}
@@ -26,7 +26,7 @@ exports[`ToolbarButton #icon 1`] = `
 </button>
 `;
 
-exports[`ToolbarButton #label 1`] = `
+exports[`ToolbarButton > #label 1`] = `
 <button
   className="Draftail-ToolbarButton "
   data-draftail-balloon={null}
@@ -43,7 +43,7 @@ exports[`ToolbarButton #label 1`] = `
 </button>
 `;
 
-exports[`ToolbarButton #name 1`] = `
+exports[`ToolbarButton > #name 1`] = `
 <button
   className="Draftail-ToolbarButton "
   data-draftail-balloon={null}
@@ -55,7 +55,7 @@ exports[`ToolbarButton #name 1`] = `
 />
 `;
 
-exports[`ToolbarButton #title 1`] = `
+exports[`ToolbarButton > #title 1`] = `
 <button
   aria-label="Test title"
   className="Draftail-ToolbarButton "
@@ -67,7 +67,7 @@ exports[`ToolbarButton #title 1`] = `
 />
 `;
 
-exports[`ToolbarButton empty 1`] = `
+exports[`ToolbarButton > empty 1`] = `
 <button
   className="Draftail-ToolbarButton "
   data-draftail-balloon={null}
