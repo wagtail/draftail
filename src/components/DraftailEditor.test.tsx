@@ -923,6 +923,75 @@ describe("DraftailEditor", () => {
     });
   });
 
+  describe("typing with a collapsed caret on an atomic block", () => {
+    const setup = (offset: number, includeParagraphs: boolean) => {
+      const atomic = {
+        key: "rule",
+        type: "atomic",
+        text: " ",
+        depth: 0,
+        entityRanges: [{ offset: 0, length: 1, key: 0 }],
+        inlineStyleRanges: [],
+      };
+      const paragraph = (key: string) => ({
+        ...atomic,
+        key,
+        type: "unstyled",
+        text: key,
+        entityRanges: [],
+      });
+      const content = convertFromRaw({
+        blocks: includeParagraphs
+          ? [paragraph("left"), atomic, paragraph("right")]
+          : [atomic],
+        entityMap: {
+          0: {
+            type: ENTITY_TYPE.HORIZONTAL_RULE,
+            mutability: "IMMUTABLE",
+            data: {},
+          },
+        },
+      });
+      const editorState = EditorState.forceSelection(
+        EditorState.createWithContent(content),
+        SelectionState.createEmpty("rule").merge({
+          anchorOffset: offset,
+          focusOffset: offset,
+        }),
+      );
+      const onChange = vi.fn();
+      const wrapper = shallowNoLifecycle(
+        <DraftailEditor
+          editorState={editorState}
+          onChange={onChange}
+          enableHorizontalRule
+        />,
+      );
+      expect(wrapper.instance().handleBeforeInput("界")).toBe("handled");
+      return { content, onChange };
+    };
+
+    it.each([0, 1])("uses the adjacent paragraph at offset %i", (offset) => {
+      const { content, onChange } = setup(offset, true);
+      const state: EditorState = onChange.mock.calls[0][0];
+      const updated = state.getCurrentContent();
+      expect(updated.getPlainText()).toBe(
+        offset === 0 ? "left界\n \nright" : "left\n \n界right",
+      );
+      expect(updated.getBlockForKey("rule")).toBe(
+        content.getBlockForKey("rule"),
+      );
+      expect(EditorState.undo(state).getCurrentContent()).toBe(content);
+    });
+
+    it.each([0, 1])(
+      "protects an isolated atomic block at offset %i",
+      (offset) => {
+        expect(setup(offset, false).onChange).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   describe("handleBeforeInput", () => {
     let wrapper: DraftailWrapper;
 

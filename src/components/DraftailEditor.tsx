@@ -320,6 +320,35 @@ function handleNativeSpace(editor: DraftailEditor, event: InputEvent) {
   }
 }
 
+// Chromium can put the caret inside a non-editable image. At offset zero
+// type at the end of the previous paragraph, otherwise at the next start.
+// If there's no adjacent editable block on that side, leave the entity intact.
+function insertBesideAtomicBlock(state: EditorState, text: string) {
+  const content = state.getCurrentContent();
+  const selection = state.getSelection();
+  const key = selection.getStartKey();
+  const before = selection.getStartOffset() === 0;
+  const target = before
+    ? content.getBlockBefore(key)
+    : content.getBlockAfter(key);
+  if (!target || target.getType() === BLOCK_TYPE.ATOMIC) return null;
+
+  const offset = before ? target.getLength() : 0;
+  const cursor = selection.merge({
+    anchorKey: target.getKey(),
+    focusKey: target.getKey(),
+    anchorOffset: offset,
+    focusOffset: offset,
+  });
+  const next = Modifier.insertText(
+    content,
+    cursor,
+    text,
+    state.getCurrentInlineStyle(),
+  );
+  return EditorState.push(state, next, "insert-characters");
+}
+
 /**
  * Main component of the Draftail editor.
  * Contains the Draft.js editor instance, and ties together UI and behavior.
@@ -807,6 +836,11 @@ class DraftailEditor extends Component<
 
     if (selection.isCollapsed()) {
       const block = DraftUtils.getSelectedBlock(editorState);
+      if (block.getType() === BLOCK_TYPE.ATOMIC) {
+        const next = insertBesideAtomicBlock(editorState, char);
+        if (next) this.onChange(next);
+        return HANDLED;
+      }
       const startOffset = selection.getStartOffset();
       const text = block.getText();
       const beforeInput = text.slice(0, startOffset);
