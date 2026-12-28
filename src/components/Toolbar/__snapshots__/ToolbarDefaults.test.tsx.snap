@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ToolbarDefaults #blockTypes 1`] = `
+exports[`ToolbarDefaults > #blockTypes 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -134,7 +134,7 @@ exports[`ToolbarDefaults #blockTypes 1`] = `
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #enableHorizontalRule control overrides 1`] = `
+exports[`ToolbarDefaults > #enableHorizontalRule > control overrides 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -231,7 +231,7 @@ exports[`ToolbarDefaults #enableHorizontalRule control overrides 1`] = `
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #enableHorizontalRule works 1`] = `
+exports[`ToolbarDefaults > #enableHorizontalRule > works 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -307,7 +307,7 @@ exports[`ToolbarDefaults #enableHorizontalRule works 1`] = `
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #enableLineBreak control overrides 1`] = `
+exports[`ToolbarDefaults > #enableLineBreak > control overrides 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -404,7 +404,7 @@ exports[`ToolbarDefaults #enableLineBreak control overrides 1`] = `
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #enableLineBreak works 1`] = `
+exports[`ToolbarDefaults > #enableLineBreak > works 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -480,7 +480,7 @@ exports[`ToolbarDefaults #enableLineBreak works 1`] = `
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #entityTypes 1`] = `
+exports[`ToolbarDefaults > #entityTypes 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -617,7 +617,7 @@ exports[`ToolbarDefaults #entityTypes 1`] = `
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #inlineStyles 1`] = `
+exports[`ToolbarDefaults > #inlineStyles 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -751,7 +751,7 @@ exports[`ToolbarDefaults #inlineStyles 1`] = `
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #showRedoControl control overrides 1`] = `
+exports[`ToolbarDefaults > #showRedoControl > control overrides 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -848,7 +848,7 @@ Ctrl + ⇧ + Z"
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #showRedoControl works 1`] = `
+exports[`ToolbarDefaults > #showRedoControl > works 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -924,7 +924,7 @@ Ctrl + ⇧ + Z"
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #showUndoControl control overrides 1`] = `
+exports[`ToolbarDefaults > #showUndoControl > control overrides 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -1021,7 +1021,7 @@ Ctrl + Z"
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults #showUndoControl works 1`] = `
+exports[`ToolbarDefaults > #showUndoControl > works 1`] = `
 <ToolbarDefaults
   addBR={[Function]}
   addHR={[Function]}
@@ -1097,7 +1097,7 @@ Ctrl + Z"
 </ToolbarDefaults>
 `;
 
-exports[`ToolbarDefaults empty 1`] = `
+exports[`ToolbarDefaults > empty 1`] = `
 Array [
   <ToolbarGroup
     key="styles"

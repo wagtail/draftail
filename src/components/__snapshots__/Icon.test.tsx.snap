@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Icon #className 1`] = `
+exports[`Icon > #className 1`] = `
 <svg
   aria-hidden="true"
   className="Draftail-Icon u-test"
@@ -14,13 +14,13 @@ exports[`Icon #className 1`] = `
 </svg>
 `;
 
-exports[`Icon #icon custom 1`] = `
+exports[`Icon > #icon > custom 1`] = `
 <CustomIcon
   icon="square"
 />
 `;
 
-exports[`Icon #icon external svg ref 1`] = `
+exports[`Icon > #icon > external svg ref 1`] = `
 <svg
   aria-hidden="true"
   className="Draftail-Icon "
@@ -34,7 +34,7 @@ exports[`Icon #icon external svg ref 1`] = `
 </svg>
 `;
 
-exports[`Icon #icon inline svg ref 1`] = `
+exports[`Icon > #icon > inline svg ref 1`] = `
 <svg
   aria-hidden="true"
   className="Draftail-Icon "
@@ -48,7 +48,7 @@ exports[`Icon #icon inline svg ref 1`] = `
 </svg>
 `;
 
-exports[`Icon #icon svg path 1`] = `
+exports[`Icon > #icon > svg path 1`] = `
 <svg
   aria-hidden="true"
   className="Draftail-Icon "
@@ -62,7 +62,7 @@ exports[`Icon #icon svg path 1`] = `
 </svg>
 `;
 
-exports[`Icon #icon svg path array 1`] = `
+exports[`Icon > #icon > svg path array 1`] = `
 <svg
   aria-hidden="true"
   className="Draftail-Icon "
@@ -81,7 +81,7 @@ exports[`Icon #icon svg path array 1`] = `
 </svg>
 `;
 
-exports[`Icon #title 1`] = `
+exports[`Icon > #title 1`] = `
 <svg
   aria-label="Test title"
   className="Draftail-Icon "

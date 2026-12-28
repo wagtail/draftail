@@ -31,11 +31,21 @@ The behavior of this editor is heavily inspired by prior art. If you want to dis
 
 ```sh
 nvm install
+# Install the pnpm version pinned in package.json.
+npm install --global pnpm@12.18.0
 # Then, install all project dependencies.
-npm install
+pnpm install --frozen-lockfile
 # Set up a `.env` file with the appropriate secrets.
 touch .env
 ```
+
+The install runs `vp config --no-agent` to set up the Vite Plus pre-commit hook.
+Run `pnpm run prepare` to reinstall it in an existing checkout.
+The hook formats and lints staged files, then checks whitespace.
+Code, snapshot and dependency changes also run the unit and editor property tests.
+CI runs the full suite, including story smoke tests, benchmarks, production builds and browser tests.
+
+The workspace uses pnpm’s global virtual store. Its package extensions supply missing dependencies for draftjs-filters 3.0.3 and Formik 1. They only apply to this workspace.
 
 ### Working on the project
 
@@ -45,41 +55,64 @@ touch .env
 # Make sure you use the correct node version.
 nvm use
 # Start the server and the development tools.
-npm run start
+pnpm run start
 # Runs linting.
-npm run lint
+pnpm run lint
 # Re-formats all of the files in the project (with Prettier).
-npm run format
+pnpm run format
 # Run tests in a watcher.
-npm run test:watch
+pnpm run test:watch
 # Run test coverage
-npm run test:coverage
+pnpm run test:coverage
 # Open the coverage report with:
-npm run report:coverage
-# Open the build report with:
-npm run report:build
+pnpm run report:coverage
 # Open the file size report with:
-npm run report:size
+pnpm run report:size
 # Open the package contents report with:
-npm run report:package
+pnpm run report:package
 # View other available commands with:
-npm run
+pnpm run
 ```
+
+### Tests and builds
+
+Run `pnpm test:ci` for linting, type checks, Vitest coverage, production builds and browser tests. Vite+ runs Oxlint, Vitest and the library build. Storybook 10 supports React 16. Its optional Vite+ peer range predates Vite+ 1, so pnpm reports a warning. Keep React, React DOM and Draft.js on their existing versions.
+
+Run `pnpm test` for unit, story smoke, benchmark and editor property tests. Browser tests serve the static Storybook build on an ephemeral loopback port. Rebuild after editing the stories or editor.
+
+```sh
+pnpm build:storybook
+pnpm test:integration
+pnpm test:properties
+pnpm test:bombadil
+```
+
+[Hegel](https://github.com/hegeldev/hegel) generates and shrinks examples. The editor suite in `src/api/editor.property.test.ts` checks selection direction, Unicode, markdown, paste filtering, links, atomic blocks, command prompts, control configuration and edit histories. The browser suite in `tests/integration/formatting.test.js` compares toolbar actions with a set of active styles, checks the saved ranges and reloads the editor. Hegel stores local failures in `.hegel/`.
+
+[Bombadil](https://bombadil.bot) explores the integration story in headless Chrome. It combines typing, selection, keyboard shortcuts, toolbar clicks and dialog inputs. The properties in `tests/integration/editor.bombadil.ts` check editor availability, block identities, dialog count, saved ranges, entity references and nesting. This exploratory suite runs separately from CI. It can expose intermittent editor crashes and invalid atomic blocks. The default time budget is 15 seconds. A violation fails the Vitest test and prints the action sequence and trace path.
+
+```sh
+BOMBADIL_TIME=2m pnpm test:bombadil
+pnpm exec bombadil browser inspect /path/to/trace.bin
+BOMBADIL_TRACE=/path/to/trace.bin pnpm test:bombadil
+```
+
+Replay uses a fresh local server. Timing differences can cause divergence, so retain the original trace for inspection.
 
 ### Releases
 
 - Make a new branch for the release of the new version.
 - Update the [CHANGELOG](CHANGELOG.md).
 - In the CHANGELOG, update documentation links to point at the correct version.
-- Update the version number in `package.json` and `package-lock.json`, following semver.
+- Update the version number in `package.json`, following semver.
 - Make a PR and squash merge it.
 - Back on the main branch with the PR merged, follow the instructions below.
 
 ```sh
-npm run dist
-npm run report:size
-npm run report:package
-npm publish
+pnpm run dist
+pnpm run report:size
+pnpm run report:package
+pnpm publish
 ```
 
 - Finally, go to GitHub and create a release and a tag for the new version.

@@ -1,4 +1,3 @@
-import { storiesOf } from "@storybook/react";
 import React from "react";
 import { RawDraftContentState } from "draft-js";
 import markovContentStates from "markov_draftjs";
@@ -25,9 +24,11 @@ const header = (
     </a>
   </p>
 );
+export default { title: "Performance" };
 
-storiesOf("Performance", module)
-  .add(`markov_draftjs 41`, () => (
+export const MarkovDraftjs41 = {
+  name: `markov_draftjs 41`,
+  render: () => (
     <>
       {header}
       <EditorBenchmark
@@ -39,8 +40,12 @@ storiesOf("Performance", module)
       />
       <DraftailEditor rawContentState={contentStates[41]} {...benchmarkProps} />
     </>
-  ))
-  .add(`markov_draftjs 0-${NB_EDITORS_LOW}`, () => (
+  ),
+};
+
+export const MarkovRange4 = {
+  name: `markov_draftjs 0-${NB_EDITORS_LOW}`,
+  render: () => (
     <>
       {header}
       <>
@@ -54,8 +59,12 @@ storiesOf("Performance", module)
         ))}
       </>
     </>
-  ))
-  .add(`markov_draftjs 0-${NB_EDITORS}`, () => (
+  ),
+};
+
+export const MarkovRange3 = {
+  name: `markov_draftjs 0-${NB_EDITORS}`,
+  render: () => (
     <>
       {header}
       <>
@@ -69,8 +78,12 @@ storiesOf("Performance", module)
         ))}
       </>
     </>
-  ))
-  .add(`markov_draftjs ${MAX_EDITORS - NB_EDITORS_LOW}-${MAX_EDITORS}`, () => (
+  ),
+};
+
+export const MarkovRange2 = {
+  name: `markov_draftjs ${MAX_EDITORS - NB_EDITORS_LOW}-${MAX_EDITORS}`,
+  render: () => (
     <>
       {header}
       <>
@@ -84,8 +97,12 @@ storiesOf("Performance", module)
         ))}
       </>
     </>
-  ))
-  .add(`markov_draftjs ${MAX_EDITORS - NB_EDITORS}-${MAX_EDITORS}`, () => (
+  ),
+};
+
+export const MarkovRange1 = {
+  name: `markov_draftjs ${MAX_EDITORS - NB_EDITORS}-${MAX_EDITORS}`,
+  render: () => (
     <>
       {header}
       <>
@@ -99,4 +116,5 @@ storiesOf("Performance", module)
         ))}
       </>
     </>
-  ));
+  ),
+};

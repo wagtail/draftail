@@ -7,6 +7,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
     permissions:
       contents: read
     steps:
@@ -14,22 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - id: node-cache
-        uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('**/.nvmrc') }}-${{ hashFiles('**/package-lock.json') }}
-      - if: steps.node-cache.outputs.cache-hit != 'true'
-        run: npm ci
-      - run: npm run lint -s
-      - run: npm run dist -s && mv storybook-static public/storybook
-      - run: npm run report:size
-      - run: npm run report:package
-      - run: npm run test:coverage -s --json --runInBand
-      # - run: npm run test:integration -s
-      - run: npm run test:performance -s
-      - run: base64 < ./tests/integration/__image_snapshots__/__diff_output__/* || true
-      - run: mv coverage/lcov-report build || true
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:ci
+      - run: pnpm report:size
+      - run: pnpm report:package
+      - run: mv storybook-static public/storybook
       - uses: coverallsapp/github-action@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}

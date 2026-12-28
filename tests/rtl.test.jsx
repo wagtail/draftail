@@ -10,7 +10,7 @@ import { DraftailEditor } from "../src/index";
 
 describe("DraftailEditor RTL", () => {
   it("selectable by ARIA attributes", () => {
-    const saveHandler = jest.fn();
+    const saveHandler = vi.fn();
 
     render(
       <DraftailEditor
@@ -43,7 +43,7 @@ describe("DraftailEditor RTL", () => {
   });
 
   it("updateable with RTL APIs", async () => {
-    const saveHandler = jest.fn();
+    const saveHandler = vi.fn();
 
     render(
       <DraftailEditor

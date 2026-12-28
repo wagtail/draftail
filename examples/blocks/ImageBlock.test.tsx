@@ -76,11 +76,11 @@ describe("ImageBlock", () => {
   });
 
   it("changeAlt", () => {
-    const updateBlockEntity = jest
+    const updateBlockEntity = vi
       .spyOn(DraftUtils, "updateBlockEntity")
       .mockImplementation((e) => e);
 
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const wrapper = shallow(
       <ImageBlock
         block={new ContentBlock()}
@@ -123,6 +123,6 @@ describe("ImageBlock", () => {
       expect.objectContaining({ alt: "new alt" }),
     );
 
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 });

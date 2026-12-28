@@ -72,8 +72,8 @@ class EditorWrapper extends Component<EditorWrapperProps, EditorWrapperState> {
       id,
       editorState,
       rawContentState,
-      onSave,
-      onChange,
+      onSave: _onSave,
+      onChange: _onChange,
       ...editorProps
     } = this.props;
     const { content, saveCount } = this.state;

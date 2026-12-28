@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ToolbarGroup children 1`] = `
+exports[`ToolbarGroup > children 1`] = `
 <div
   className="Draftail-ToolbarGroup Draftail-ToolbarGroup--empty"
 >
@@ -10,8 +10,8 @@ exports[`ToolbarGroup children 1`] = `
 </div>
 `;
 
-exports[`ToolbarGroup empty 1`] = `""`;
+exports[`ToolbarGroup > empty 1`] = `""`;
 
-exports[`ToolbarGroup empty array children 1`] = `""`;
+exports[`ToolbarGroup > empty array children 1`] = `""`;
 
-exports[`ToolbarGroup empty children 1`] = `""`;
+exports[`ToolbarGroup > empty children 1`] = `""`;

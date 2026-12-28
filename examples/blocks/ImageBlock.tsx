@@ -3,6 +3,9 @@ import React, { Component } from "react";
 import MediaBlock from "./MediaBlock";
 import { DraftUtils, EntityBlockProps } from "../../src/index";
 
+const stopPropagation = (event: React.SyntheticEvent) =>
+  event.stopPropagation();
+
 /**
  * Editor block to preview and edit images.
  */
@@ -36,7 +39,18 @@ class ImageBlock extends Component<EntityBlockProps> {
       <MediaBlock {...this.props} src={src} label={alt || ""} isLoading={false}>
         <label className="ImageBlock__field">
           <p>Alt text</p>
-          <input type="text" value={alt || ""} onChange={this.changeAlt} />
+          {/* React bubbles events from the tooltip portal into Draft.js. */}
+          <input
+            type="text"
+            value={alt || ""}
+            onChange={this.changeAlt}
+            onFocus={stopPropagation}
+            onSelect={stopPropagation}
+            onKeyDown={stopPropagation}
+            onBeforeInput={stopPropagation}
+            onInput={stopPropagation}
+            onPaste={stopPropagation}
+          />
         </label>
         <button
           type="button"

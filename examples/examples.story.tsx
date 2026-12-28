@@ -1,4 +1,3 @@
-import { storiesOf } from "@storybook/react";
 import React, { useState } from "react";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -42,11 +41,11 @@ import indexContentState from "./constants/indexContentState";
 const hashtagPlugin = createHashtagPlugin();
 const linkify = linkifyPlugin();
 const autoEmbed = autoEmbedPlugin();
+export default { title: "Examples" };
 
-storiesOf("Examples", module)
-  // Add a decorator rendering story as a component for hooks support.
-  .addDecorator((Story) => <Story />)
-  .add("Wagtail features", () => (
+export const WagtailFeatures = {
+  name: "Wagtail features",
+  render: () => (
     <main>
       <p id="wagtail-editor">
         This editor demonstrates rich text features available in Wagtail.
@@ -195,8 +194,12 @@ storiesOf("Examples", module)
         ]}
       />
     </main>
-  ))
-  .add("Multiple editors", () => (
+  ),
+};
+
+export const MultipleEditors = {
+  name: "Multiple editors",
+  render: () => (
     <main>
       <EditorWrapper
         id="multi-one"
@@ -319,8 +322,12 @@ storiesOf("Examples", module)
         commands
       />
     </main>
-  ))
-  .add("Custom formats", () => {
+  ),
+};
+
+export const CustomFormats = {
+  name: "Custom formats",
+  render: () => {
     const [editorState, setEditorState] = useState(
       createEditorStateFromRaw(customContentState as RawDraftContentState),
     );
@@ -368,8 +375,12 @@ storiesOf("Examples", module)
         plugins={[hashtagPlugin]}
       />
     );
-  })
-  .add("All built-in formats", () => (
+  },
+};
+
+export const AllBuiltInFormats = {
+  name: "All built-in formats",
+  render: () => (
     <EditorWrapper
       id="all"
       ariaDescribedBy="all-editor"
@@ -396,8 +407,12 @@ storiesOf("Examples", module)
       entityTypes={[ENTITY_CONTROL.IMAGE, ENTITY_CONTROL.LINK]}
       commands
     />
-  ))
-  .add("Content awareness", () => (
+  ),
+};
+
+export const ContentAwareness = {
+  name: "Content awareness",
+  render: () => (
     <EditorWrapper
       id="content-awareness"
       stripPastedStyles={false}
@@ -423,4 +438,5 @@ storiesOf("Examples", module)
       commands
       plugins={[autoEmbed, linkify]}
     />
-  ));
+  ),
+};

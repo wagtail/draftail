@@ -7,3 +7,9 @@ webpack-stats.json
 public/webpack-stats.html
 public/storybook
 storybook-static
+pnpm-lock.yaml
+.claude/
+.conductor/
+.hegel/
+.cache/
+/local/

@@ -28,7 +28,12 @@ import DraftailEditor, {
 import Toolbar from "./Toolbar/Toolbar";
 import PlaceholderStyles from "./PlaceholderStyles/PlaceholderStyles";
 
-jest.mock("draft-js/lib/generateRandomKey", () => () => "a");
+// Draft.js loads this dependency with CommonJS require, outside the Vite module graph.
+vi.hoisted(() => {
+  const id = require.resolve("draft-js/lib/generateRandomKey");
+  require(id);
+  require.cache[id]!.exports = () => "a";
+});
 
 const shallowNoLifecycle = (elt: React.ReactElement) =>
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -71,6 +76,43 @@ describe("DraftailEditor", () => {
 
   it("editorRef", () => {
     expect(typedMount(<DraftailEditor />).instance().editorRef).toBeDefined();
+  });
+
+  it("only intercepts direct space input in editable empty blocks", () => {
+    const wrapper = typedMount(<DraftailEditor />);
+    const editor = wrapper.instance();
+    const box = wrapper.getDOMNode().querySelector('[contenteditable="true"]')!;
+    const insert = (options: InputEventInit = {}) => {
+      const event = new InputEvent("beforeinput", {
+        cancelable: true,
+        inputType: "insertText",
+        data: " ",
+        ...options,
+      });
+      box.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    expect(insert({ data: "x" })).toBe(false);
+    expect(insert({ inputType: "insertFromPaste" })).toBe(false);
+    expect(insert({ cancelable: false })).toBe(false);
+    expect(insert({ isComposing: true })).toBe(false);
+    wrapper.setProps({ readOnly: true });
+    expect(insert()).toBe(false);
+    wrapper.setProps({ readOnly: false });
+    wrapper.setState({ readOnlyState: true });
+    expect(insert()).toBe(false);
+    wrapper.setState({ readOnlyState: false });
+
+    expect(insert()).toBe(true);
+    const state = editor.getEditorState();
+    expect(state.getCurrentContent().getPlainText()).toBe(" ");
+    expect(state.getSelection().getStartOffset()).toBe(1);
+    expect(insert()).toBe(false);
+    editor.onChange(EditorState.undo(state));
+    expect(editor.getEditorState().getCurrentContent().hasText()).toBe(false);
+    wrapper.unmount();
+    expect(insert()).toBe(false);
   });
 
   describe("readOnly", () => {
@@ -315,40 +357,40 @@ describe("DraftailEditor", () => {
 
   describe("#onSave", () => {
     it("works", () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
-      const onSave = jest.fn();
+      const onSave = vi.fn();
       const wrapper = shallowNoLifecycle(
         <DraftailEditor onSave={onSave} stateSaveInterval={100} />,
       );
 
       wrapper.instance().onChange(EditorState.createEmpty());
 
-      jest.advanceTimersByTime(150);
+      vi.advanceTimersByTime(150);
 
       expect(onSave).toHaveBeenCalled();
     });
 
     it("does not get called when onChange is used", () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
-      const onSave = jest.fn();
+      const onSave = vi.fn();
       const wrapper = shallowNoLifecycle(
         <DraftailEditor onSave={onSave} onChange={() => {}} />,
       );
 
       wrapper.instance().onChange(EditorState.createEmpty());
 
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
 
       expect(onSave).not.toHaveBeenCalled();
     });
   });
 
   it("#stateSaveInterval", () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
-    const onSave = jest.fn();
+    const onSave = vi.fn();
     const wrapper = shallowNoLifecycle(
       <DraftailEditor onSave={onSave} stateSaveInterval={100} />,
     );
@@ -365,14 +407,14 @@ describe("DraftailEditor", () => {
     );
 
     wrapper.instance().onChange(editorState);
-    jest.advanceTimersByTime(50);
+    vi.advanceTimersByTime(50);
     expect(onSave).not.toHaveBeenCalled();
-    jest.advanceTimersByTime(50);
+    vi.advanceTimersByTime(50);
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
   it("readOnly", () => {
-    const onSave = jest.fn();
+    const onSave = vi.fn();
     const wrapper = shallowNoLifecycle(<DraftailEditor onSave={onSave} />);
 
     wrapper.instance().toggleEditor(true);
@@ -384,9 +426,9 @@ describe("DraftailEditor", () => {
   it("componentWillUnmount", () => {
     const wrapper = typedMount(<DraftailEditor />);
     const { copySource } = wrapper.instance();
-    jest.spyOn(copySource, "unregister");
-    jest.spyOn(window, "clearTimeout");
-    expect(copySource).not.toBeNull();
+    assert.isDefined(copySource);
+    vi.spyOn(copySource, "unregister");
+    vi.spyOn(window, "clearTimeout");
     wrapper.unmount();
     expect(copySource.unregister).toHaveBeenCalled();
     expect(window.clearTimeout).toHaveBeenCalled();
@@ -394,13 +436,13 @@ describe("DraftailEditor", () => {
 
   describe("onChange", () => {
     beforeEach(() => {
-      jest
-        .spyOn(behavior, "filterPaste")
-        .mockImplementation((opt, editorState) => editorState);
+      vi.spyOn(behavior, "filterPaste").mockImplementation(
+        (opt, editorState) => editorState,
+      );
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it("no filter when typing", () => {
@@ -446,27 +488,27 @@ describe("DraftailEditor", () => {
     });
 
     it("calls onSave", () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
-      const onSave = jest.fn();
+      const onSave = vi.fn();
       const wrapper = shallowNoLifecycle(<DraftailEditor onSave={onSave} />);
 
       wrapper.instance().onChange(EditorState.createEmpty());
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
       expect(onSave).toHaveBeenCalled();
     });
 
     it("calls onChange if used instead", () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
-      const onSave = jest.fn();
-      const onChange = jest.fn();
+      const onSave = vi.fn();
+      const onChange = vi.fn();
       const wrapper = shallowNoLifecycle(
         <DraftailEditor onSave={onSave} onChange={onChange} />,
       );
 
       wrapper.instance().onChange(EditorState.createEmpty());
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
       expect(onSave).not.toHaveBeenCalled();
       expect(onChange).toHaveBeenCalled();
     });
@@ -491,7 +533,7 @@ describe("DraftailEditor", () => {
 
   describe("handleReturn", () => {
     it("default", () => {
-      const handleNewLine = jest
+      const handleNewLine = vi
         .spyOn(DraftUtils, "handleNewLine")
         .mockImplementation(() => EditorState.createEmpty());
       const wrapper = shallowNoLifecycle(<DraftailEditor />);
@@ -566,7 +608,7 @@ describe("DraftailEditor", () => {
     });
 
     it("alt + enter on entity", () => {
-      const opn = jest.spyOn(window, "open");
+      const opn = vi.spyOn(window, "open");
       const wrapper = shallowNoLifecycle(
         <DraftailEditor
           rawContentState={
@@ -607,7 +649,7 @@ describe("DraftailEditor", () => {
     });
 
     it("style shortcut", () => {
-      const applyMarkdownStyle = jest.spyOn(DraftUtils, "applyMarkdownStyle");
+      const applyMarkdownStyle = vi.spyOn(DraftUtils, "applyMarkdownStyle");
 
       const wrapper = shallowNoLifecycle(
         <DraftailEditor
@@ -639,7 +681,7 @@ describe("DraftailEditor", () => {
     });
 
     it("style shortcut but selection is not collapsed", () => {
-      const applyMarkdownStyle = jest.spyOn(DraftUtils, "applyMarkdownStyle");
+      const applyMarkdownStyle = vi.spyOn(DraftUtils, "applyMarkdownStyle");
 
       const wrapper = shallowNoLifecycle(
         <DraftailEditor
@@ -702,7 +744,7 @@ describe("DraftailEditor", () => {
   });
 
   it("onBlur does not call onSave (#173)", () => {
-    const onSave = jest.fn();
+    const onSave = vi.fn();
     const wrapper = shallowNoLifecycle(<DraftailEditor onSave={onSave} />);
 
     const contentState = convertFromRaw({
@@ -723,7 +765,7 @@ describe("DraftailEditor", () => {
   });
 
   it("#onFocus", () => {
-    const onFocus = jest.fn();
+    const onFocus = vi.fn();
     const wrapper = shallowNoLifecycle(<DraftailEditor onFocus={onFocus} />);
 
     wrapper.instance().onFocus();
@@ -732,7 +774,7 @@ describe("DraftailEditor", () => {
   });
 
   it("#onBlur", () => {
-    const onBlur = jest.fn();
+    const onBlur = vi.fn();
     const wrapper = shallowNoLifecycle(<DraftailEditor onBlur={onBlur} />);
 
     wrapper.instance().onBlur();
@@ -741,7 +783,7 @@ describe("DraftailEditor", () => {
   });
 
   it("onTab", () => {
-    const onTab = jest.spyOn(RichUtils, "onTab");
+    const onTab = vi.spyOn(RichUtils, "onTab");
 
     expect(
       shallowNoLifecycle(<DraftailEditor />)
@@ -757,7 +799,7 @@ describe("DraftailEditor", () => {
   describe("handleKeyCommand", () => {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
-    RichUtils.handleKeyCommand = jest.fn((editorState) => editorState);
+    RichUtils.handleKeyCommand = vi.fn((editorState) => editorState);
 
     it("draftjs internal, handled", () => {
       const ret = shallowNoLifecycle(<DraftailEditor />)
@@ -768,7 +810,7 @@ describe("DraftailEditor", () => {
     });
 
     it("draftjs internal, not handled", () => {
-      RichUtils.handleKeyCommand = jest.fn(() => null);
+      RichUtils.handleKeyCommand = vi.fn(() => null);
       expect(
         shallowNoLifecycle(<DraftailEditor />)
           .instance()
@@ -784,7 +826,7 @@ describe("DraftailEditor", () => {
           ]}
         />,
       ).instance();
-      jest.spyOn(wrapper, "onRequestSource");
+      vi.spyOn(wrapper, "onRequestSource");
       expect(wrapper.handleKeyCommand("LINK" as DraftEditorCommand)).toBe(
         "handled",
       );
@@ -793,7 +835,7 @@ describe("DraftailEditor", () => {
 
     it("entity type - inactive", () => {
       const wrapper = shallowNoLifecycle(<DraftailEditor />).instance();
-      jest.spyOn(wrapper, "onRequestSource");
+      vi.spyOn(wrapper, "onRequestSource");
       expect(wrapper.handleKeyCommand("LINK" as DraftEditorCommand)).toBe(
         "handled",
       );
@@ -804,7 +846,7 @@ describe("DraftailEditor", () => {
       const wrapper = shallowNoLifecycle(
         <DraftailEditor blockTypes={[{ type: "header-one" }]} />,
       ).instance();
-      jest.spyOn(wrapper, "toggleBlockType");
+      vi.spyOn(wrapper, "toggleBlockType");
       expect(wrapper.handleKeyCommand("header-one" as DraftEditorCommand)).toBe(
         "handled",
       );
@@ -813,7 +855,7 @@ describe("DraftailEditor", () => {
 
     it("block type - inactive", () => {
       const wrapper = shallowNoLifecycle(<DraftailEditor />).instance();
-      jest.spyOn(wrapper, "toggleBlockType");
+      vi.spyOn(wrapper, "toggleBlockType");
       expect(wrapper.handleKeyCommand("header-one" as DraftEditorCommand)).toBe(
         "handled",
       );
@@ -824,7 +866,7 @@ describe("DraftailEditor", () => {
       const wrapper = shallowNoLifecycle(
         <DraftailEditor inlineStyles={[{ type: "BOLD" }]} />,
       ).instance();
-      jest.spyOn(wrapper, "toggleInlineStyle");
+      vi.spyOn(wrapper, "toggleInlineStyle");
       expect(wrapper.handleKeyCommand("BOLD" as DraftEditorCommand)).toBe(
         "handled",
       );
@@ -833,7 +875,7 @@ describe("DraftailEditor", () => {
 
     it("inline style - inactive", () => {
       const wrapper = shallowNoLifecycle(<DraftailEditor />).instance();
-      jest.spyOn(wrapper, "toggleInlineStyle");
+      vi.spyOn(wrapper, "toggleInlineStyle");
       expect(wrapper.handleKeyCommand("BOLD" as DraftEditorCommand)).toBe(
         "handled",
       );
@@ -842,7 +884,7 @@ describe("DraftailEditor", () => {
 
     it("draft-js defaults", () => {
       const wrapper = shallowNoLifecycle(<DraftailEditor />).instance();
-      jest.spyOn(wrapper, "toggleInlineStyle");
+      vi.spyOn(wrapper, "toggleInlineStyle");
       expect(wrapper.handleKeyCommand("bold")).toBe("handled");
       expect(wrapper.handleKeyCommand("italic")).toBe("handled");
       expect(wrapper.handleKeyCommand("underline")).toBe("handled");
@@ -852,7 +894,7 @@ describe("DraftailEditor", () => {
 
     describe("delete", () => {
       it("handled", () => {
-        const handleDeleteAtomic = jest
+        const handleDeleteAtomic = vi
           .spyOn(DraftUtils, "handleDeleteAtomic")
           .mockImplementation((e) => e);
 
@@ -867,7 +909,7 @@ describe("DraftailEditor", () => {
       });
 
       it("not handled", () => {
-        const handleDeleteAtomic = jest.spyOn(DraftUtils, "handleDeleteAtomic");
+        const handleDeleteAtomic = vi.spyOn(DraftUtils, "handleDeleteAtomic");
 
         expect(
           shallowNoLifecycle(<DraftailEditor />)
@@ -881,27 +923,96 @@ describe("DraftailEditor", () => {
     });
   });
 
+  describe("typing with a collapsed caret on an atomic block", () => {
+    const setup = (offset: number, includeParagraphs: boolean) => {
+      const atomic = {
+        key: "rule",
+        type: "atomic",
+        text: " ",
+        depth: 0,
+        entityRanges: [{ offset: 0, length: 1, key: 0 }],
+        inlineStyleRanges: [],
+      };
+      const paragraph = (key: string) => ({
+        ...atomic,
+        key,
+        type: "unstyled",
+        text: key,
+        entityRanges: [],
+      });
+      const content = convertFromRaw({
+        blocks: includeParagraphs
+          ? [paragraph("left"), atomic, paragraph("right")]
+          : [atomic],
+        entityMap: {
+          0: {
+            type: ENTITY_TYPE.HORIZONTAL_RULE,
+            mutability: "IMMUTABLE",
+            data: {},
+          },
+        },
+      });
+      const editorState = EditorState.forceSelection(
+        EditorState.createWithContent(content),
+        SelectionState.createEmpty("rule").merge({
+          anchorOffset: offset,
+          focusOffset: offset,
+        }),
+      );
+      const onChange = vi.fn();
+      const wrapper = shallowNoLifecycle(
+        <DraftailEditor
+          editorState={editorState}
+          onChange={onChange}
+          enableHorizontalRule
+        />,
+      );
+      expect(wrapper.instance().handleBeforeInput("界")).toBe("handled");
+      return { content, onChange };
+    };
+
+    it.each([0, 1])("uses the adjacent paragraph at offset %i", (offset) => {
+      const { content, onChange } = setup(offset, true);
+      const state: EditorState = onChange.mock.calls[0][0];
+      const updated = state.getCurrentContent();
+      expect(updated.getPlainText()).toBe(
+        offset === 0 ? "left界\n \nright" : "left\n \n界right",
+      );
+      expect(updated.getBlockForKey("rule")).toBe(
+        content.getBlockForKey("rule"),
+      );
+      expect(EditorState.undo(state).getCurrentContent()).toBe(content);
+    });
+
+    it.each([0, 1])(
+      "protects an isolated atomic block at offset %i",
+      (offset) => {
+        expect(setup(offset, false).onChange).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   describe("handleBeforeInput", () => {
     let wrapper: DraftailWrapper;
 
     beforeEach(() => {
       wrapper = shallowNoLifecycle(<DraftailEditor enableHorizontalRule />);
 
-      jest.spyOn(DraftUtils, "resetBlockWithType");
-      jest
-        .spyOn(DraftUtils, "getSelectedBlock")
-        .mockImplementation(() => new ContentBlock());
-      jest.spyOn(DraftUtils, "addHorizontalRuleRemovingSelection");
-      jest.spyOn(DraftUtils, "applyMarkdownStyle");
-      jest.spyOn(behavior, "handleBeforeInputBlockType");
-      jest.spyOn(behavior, "handleBeforeInputHR");
-      jest.spyOn(behavior, "handleBeforeInputInlineStyle");
+      vi.spyOn(DraftUtils, "resetBlockWithType");
+      vi.spyOn(DraftUtils, "getSelectedBlock").mockImplementation(
+        () => new ContentBlock(),
+      );
+      vi.spyOn(DraftUtils, "addHorizontalRuleRemovingSelection");
+      vi.spyOn(DraftUtils, "applyMarkdownStyle");
+      vi.spyOn(behavior, "handleBeforeInputBlockType");
+      vi.spyOn(behavior, "handleBeforeInputHR");
+      vi.spyOn(behavior, "handleBeforeInputInlineStyle");
 
-      jest.spyOn(wrapper.instance(), "onChange");
+      vi.spyOn(wrapper.instance(), "onChange");
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it("non-collapsed selection", () => {
@@ -926,7 +1037,7 @@ describe("DraftailEditor", () => {
     });
 
     it("change block type", () => {
-      behavior.handleBeforeInputBlockType = jest.fn(() => "header-one");
+      behavior.handleBeforeInputBlockType = vi.fn(() => "header-one" as const);
       expect(wrapper.instance().handleBeforeInput(" ")).toBe("handled");
       expect(wrapper.instance().onChange).toHaveBeenCalled();
       expect(DraftUtils.resetBlockWithType).toHaveBeenCalled();
@@ -934,7 +1045,7 @@ describe("DraftailEditor", () => {
 
     it("enter hr", () => {
       wrapper.instance().render = () => <b>a</b>;
-      behavior.handleBeforeInputHR = jest.fn(() => true);
+      behavior.handleBeforeInputHR = vi.fn(() => true);
       expect(wrapper.instance().handleBeforeInput("-")).toBe("handled");
       expect(wrapper.instance().onChange).toHaveBeenCalled();
       expect(DraftUtils.addHorizontalRuleRemovingSelection).toHaveBeenCalled();
@@ -942,9 +1053,9 @@ describe("DraftailEditor", () => {
 
     it("change style", () => {
       wrapper.instance().render = () => <b>a</b>;
-      behavior.handleBeforeInputInlineStyle = jest.fn(() => ({
+      behavior.handleBeforeInputInlineStyle = vi.fn(() => ({
         pattern: "**",
-        type: "BOLD",
+        type: "BOLD" as const,
         start: 0,
         end: 0,
       }));
@@ -1016,7 +1127,7 @@ describe("DraftailEditor", () => {
     });
 
     it("entities onPaste not-handled", () => {
-      const onPaste = jest.fn(() => "not-handled" as const);
+      const onPaste = vi.fn(() => "not-handled" as const);
       const wrapper = typedMount(
         <DraftailEditor
           entityTypes={[
@@ -1037,7 +1148,7 @@ describe("DraftailEditor", () => {
     });
 
     it("entities onPaste handled", () => {
-      const onPaste = jest.fn(() => "handled" as const);
+      const onPaste = vi.fn(() => "handled" as const);
       const wrapper = typedMount(
         <DraftailEditor
           entityTypes={[
@@ -1058,7 +1169,7 @@ describe("DraftailEditor", () => {
     });
 
     it("entities onPaste handled trumps stripPastedStyles", () => {
-      const onPaste = jest.fn(() => "handled" as const);
+      const onPaste = vi.fn(() => "handled" as const);
       const wrapper = typedMount(
         <DraftailEditor
           entityTypes={[
@@ -1082,13 +1193,13 @@ describe("DraftailEditor", () => {
 
   describe("toggleBlockType", () => {
     let wrapper: DraftailWrapper;
-    let toggleBlockType: jest.SpyInstance;
+    let toggleBlockType: import("vitest").MockInstance;
 
     beforeEach(() => {
       wrapper = shallowNoLifecycle(<DraftailEditor />);
 
-      toggleBlockType = jest.spyOn(RichUtils, "toggleBlockType");
-      jest.spyOn(wrapper.instance(), "onChange");
+      toggleBlockType = vi.spyOn(RichUtils, "toggleBlockType");
+      vi.spyOn(wrapper.instance(), "onChange");
     });
 
     afterEach(() => {
@@ -1105,13 +1216,13 @@ describe("DraftailEditor", () => {
 
   describe("toggleInlineStyle", () => {
     let wrapper: DraftailWrapper;
-    let toggleInlineStyle: jest.SpyInstance;
+    let toggleInlineStyle: import("vitest").MockInstance;
 
     beforeEach(() => {
       wrapper = shallowNoLifecycle(<DraftailEditor />);
 
-      toggleInlineStyle = jest.spyOn(RichUtils, "toggleInlineStyle");
-      jest.spyOn(wrapper.instance(), "onChange");
+      toggleInlineStyle = vi.spyOn(RichUtils, "toggleInlineStyle");
+      vi.spyOn(wrapper.instance(), "onChange");
     });
 
     afterEach(() => {
@@ -1155,10 +1266,10 @@ describe("DraftailEditor", () => {
         },
       ],
     } as RawDraftContentState;
-    let getEntitySelection: jest.SpyInstance;
+    let getEntitySelection: import("vitest").MockInstance;
 
     beforeEach(() => {
-      getEntitySelection = jest
+      getEntitySelection = vi
         .spyOn(DraftUtils, "getEntitySelection")
         .mockImplementation((editorState) => editorState.getSelection());
     });
@@ -1179,7 +1290,7 @@ describe("DraftailEditor", () => {
           ]}
         />,
       );
-      jest.spyOn(wrapper.instance(), "toggleSource");
+      vi.spyOn(wrapper.instance(), "toggleSource");
 
       wrapper.instance().onEditEntity("1");
 
@@ -1200,7 +1311,7 @@ describe("DraftailEditor", () => {
           ]}
         />,
       );
-      jest.spyOn(wrapper.instance(), "toggleSource");
+      vi.spyOn(wrapper.instance(), "toggleSource");
 
       wrapper.instance().onEditEntity("1");
 
@@ -1239,77 +1350,68 @@ describe("DraftailEditor", () => {
       ],
     };
 
-    let toggleLink: jest.SpyInstance;
-    let getEntitySelection: jest.SpyInstance;
-
-    beforeEach(() => {
-      EditorState.push = jest.fn((e) => e);
-      toggleLink = jest.spyOn(RichUtils, "toggleLink");
-      getEntitySelection = jest
-        .spyOn(DraftUtils, "getEntitySelection")
-        .mockImplementation((editorState) => editorState.getSelection());
-      DraftUtils.getEntitySelection = jest.fn();
-      DraftUtils.removeBlockEntity = jest.fn();
-    });
-
-    afterEach(() => {
-      toggleLink.mockRestore();
-      getEntitySelection.mockRestore();
-    });
-
-    it.skip("works", () => {
+    it("removes an inline link without removing its text", () => {
       const wrapper = shallowNoLifecycle(
         <DraftailEditor
           rawContentState={rawContentState}
+          entityTypes={[{ type: ENTITY_TYPE.LINK, source: () => <div /> }]}
+        />,
+      );
+      const editor = wrapper.instance();
+      const block = editor.getEditorState().getCurrentContent().getFirstBlock();
+      const key = block.getEntityAt(0);
+      assert.isString(key);
+      editor.onRemoveEntity(key);
+
+      const updated = editor
+        .getEditorState()
+        .getCurrentContent()
+        .getFirstBlock();
+      expect(updated.getText()).toBe("test");
+      expect(updated.getEntityAt(0)).toBeNull();
+      expect(updated.getEntityAt(3)).toBeNull();
+    });
+
+    it("resets an atomic block when its entity is removed", () => {
+      const wrapper = shallowNoLifecycle(
+        <DraftailEditor
+          rawContentState={{
+            ...rawContentState,
+            blocks: [{ ...rawContentState.blocks[0], type: "atomic" }],
+          }}
           entityTypes={[
             {
               type: ENTITY_TYPE.LINK,
-              source: () => <div>Test</div>,
+              source: () => <div />,
+              block: () => <div />,
             },
           ]}
         />,
       );
+      const editor = wrapper.instance();
+      const block = editor.getEditorState().getCurrentContent().getFirstBlock();
+      const key = block.getEntityAt(0);
+      assert.isString(key);
+      editor.onRemoveEntity(key, block.getKey());
 
-      wrapper.instance().onChange = jest.fn();
-      wrapper.instance().onRemoveEntity("1");
-
-      expect(toggleLink).toHaveBeenCalled();
-      expect(EditorState.push).not.toHaveBeenCalled();
-      expect(wrapper.instance().onChange).toHaveBeenCalled();
-    });
-
-    it("block", () => {
-      const wrapper = shallowNoLifecycle(
-        <DraftailEditor
-          rawContentState={rawContentState}
-          entityTypes={[
-            {
-              type: ENTITY_TYPE.LINK,
-              source: () => <b>a</b>,
-              block: () => <b>a</b>,
-            },
-          ]}
-        />,
-      );
-
-      wrapper.instance().onChange = jest.fn();
-      wrapper.instance().onRemoveEntity("1", "b3kdk");
-
-      expect(RichUtils.toggleLink).not.toHaveBeenCalled();
-      expect(DraftUtils.removeBlockEntity).toHaveBeenCalled();
-      expect(wrapper.instance().onChange).toHaveBeenCalled();
+      const updated = editor
+        .getEditorState()
+        .getCurrentContent()
+        .getFirstBlock();
+      expect(updated.getText()).toBe("");
+      expect(updated.getType()).toBe("unstyled");
     });
   });
 
   describe("addHR", () => {
     let wrapper: DraftailWrapper;
-    let addHR: jest.SpyInstance;
+    let addHR: import("vitest").MockInstance;
 
     beforeEach(() => {
       wrapper = shallowNoLifecycle(<DraftailEditor />);
 
-      addHR = jest.spyOn(DraftUtils, "addHorizontalRuleRemovingSelection");
-      jest.spyOn(wrapper.instance(), "onChange");
+      addHR = vi.spyOn(DraftUtils, "addHorizontalRuleRemovingSelection");
+      vi.spyOn(wrapper.instance(), "onChange");
     });
 
     afterEach(() => {
@@ -1326,13 +1428,13 @@ describe("DraftailEditor", () => {
 
   describe("addBR", () => {
     let wrapper: DraftailWrapper;
-    let addBR: jest.SpyInstance;
+    let addBR: import("vitest").MockInstance;
 
     beforeEach(() => {
       wrapper = shallowNoLifecycle(<DraftailEditor />);
 
-      addBR = jest.spyOn(DraftUtils, "addLineBreak");
-      jest.spyOn(wrapper.instance(), "onChange");
+      addBR = vi.spyOn(DraftUtils, "addLineBreak");
+      vi.spyOn(wrapper.instance(), "onChange");
     });
 
     afterEach(() => {
@@ -1349,15 +1451,15 @@ describe("DraftailEditor", () => {
 
   describe("onUndoRedo", () => {
     let wrapper: DraftailWrapper;
-    let undo: jest.SpyInstance;
-    let redo: jest.SpyInstance;
+    let undo: import("vitest").MockInstance;
+    let redo: import("vitest").MockInstance;
 
     beforeEach(() => {
-      undo = jest.spyOn(EditorState, "undo");
-      redo = jest.spyOn(EditorState, "redo");
+      undo = vi.spyOn(EditorState, "undo");
+      redo = vi.spyOn(EditorState, "redo");
 
       wrapper = shallowNoLifecycle(<DraftailEditor />);
-      jest.spyOn(wrapper.instance(), "onChange");
+      vi.spyOn(wrapper.instance(), "onChange");
     });
 
     afterEach(() => {
@@ -1599,25 +1701,27 @@ describe("DraftailEditor", () => {
 
     describe("onCompleteSource", () => {
       beforeEach(() => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
       });
 
-      it.skip("empty", () => {
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it("unlocks and refocuses the editor after completing a source", () => {
         const wrapper = typedMount(<DraftailEditor />);
+        const editor = wrapper.instance();
+        const focus = vi.spyOn(editor, "focus").mockImplementation(() => {});
+        wrapper.setState({ readOnlyState: true });
 
-        wrapper.instance().onCompleteSource(EditorState.createEmpty());
+        editor.onCompleteSource(EditorState.createEmpty());
 
-        expect(wrapper.state("sourceOptions")).toBe(null);
-        jest.runOnlyPendingTimers();
+        expect(wrapper.state("sourceOptions")).toBeNull();
+        expect(focus).not.toHaveBeenCalled();
+        vi.runAllTimers();
         expect(wrapper.state("readOnlyState")).toBe(false);
-
-        const focus = jest.fn();
-        const instance = wrapper.instance();
-        if (instance.editorRef) {
-          instance.editorRef.focus = focus;
-        }
-        jest.runOnlyPendingTimers();
-        expect(focus).toHaveBeenCalled();
+        expect(focus).toHaveBeenCalledOnce();
+        wrapper.unmount();
       });
 
       it("works", () => {
@@ -1647,7 +1751,7 @@ describe("DraftailEditor", () => {
   describe("#focus", () => {
     it("works", () => {
       const wrapper = typedMount(<DraftailEditor />);
-      const focus = jest.fn();
+      const focus = vi.fn();
       const instance = wrapper.instance();
       if (instance.editorRef) {
         instance.editorRef.focus = focus;
@@ -1672,7 +1776,7 @@ describe("DraftailEditor", () => {
     });
 
     it("contains keyBindingFn for default behaviour", () => {
-      const getBinding = jest.spyOn(behavior, "getKeyBindingFn");
+      const getBinding = vi.spyOn(behavior, "getKeyBindingFn");
       const plugins = shallowNoLifecycle(<DraftailEditor />)
         .find(Editor)
         .prop("plugins");
@@ -1682,7 +1786,7 @@ describe("DraftailEditor", () => {
     });
 
     it("passes plugin keyBindingFns to Draft-JS", () => {
-      const pluginBinding = jest.fn();
+      const pluginBinding = vi.fn();
       const keyBindingFn = shallowNoLifecycle(
         <DraftailEditor plugins={[{ keyBindingFn: pluginBinding }]} />,
       )

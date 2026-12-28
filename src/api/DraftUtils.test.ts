@@ -806,14 +806,14 @@ describe("DraftUtils", () => {
   });
 
   describe("#handleHardNewline", () => {
-    let tryToRemoveBlockStyle: jest.SpyInstance;
+    let tryToRemoveBlockStyle: import("vitest").MockInstance;
     beforeEach(() => {
-      jest.spyOn(DraftUtils, "insertNewUnstyledBlock");
-      tryToRemoveBlockStyle = jest.spyOn(RichUtils, "tryToRemoveBlockStyle");
+      vi.spyOn(DraftUtils, "insertNewUnstyledBlock");
+      tryToRemoveBlockStyle = vi.spyOn(RichUtils, "tryToRemoveBlockStyle");
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it("non-collapsed selection", () => {
@@ -981,13 +981,13 @@ describe("DraftUtils", () => {
 
   describe("#handleNewLine", () => {
     beforeEach(() => {
-      jest.spyOn(DraftUtils, "handleHardNewline");
-      jest.spyOn(DraftUtils, "addLineBreak");
-      jest.spyOn(RichUtils, "insertSoftNewline");
+      vi.spyOn(DraftUtils, "handleHardNewline");
+      vi.spyOn(DraftUtils, "addLineBreak");
+      vi.spyOn(RichUtils, "insertSoftNewline");
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it("hard newline", () => {

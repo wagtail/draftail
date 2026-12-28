@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import {
+  Editor as DraftEditor,
   EditorState,
   RichUtils,
   ContentBlock,
@@ -285,6 +286,69 @@ type DraftEditorRef = React.Ref<Editor> & {
   focus: () => void;
 };
 
+// React 16 can suppress beforeInput for a space sent without a keypress
+// after a physical space key. Keep the browser from replacing Draft's
+// placeholder <br> outside React in an empty block.
+function handleNativeSpace(editor: DraftailEditor, event: InputEvent) {
+  if (
+    event.inputType !== "insertText" ||
+    event.data !== " " ||
+    !event.cancelable ||
+    event.defaultPrevented ||
+    event.isComposing ||
+    editor.props.readOnly ||
+    editor.state.readOnlyState ||
+    event.target !== event.currentTarget
+  ) {
+    return;
+  }
+
+  const state = editor.getEditorState();
+  const selection = state.getSelection();
+  if (
+    selection.isCollapsed() &&
+    !DraftUtils.getSelectedBlock(state).getLength()
+  ) {
+    event.preventDefault();
+    const content = Modifier.insertText(
+      state.getCurrentContent(),
+      selection,
+      " ",
+      state.getCurrentInlineStyle(),
+    );
+    editor.onChange(EditorState.push(state, content, "insert-characters"));
+  }
+}
+
+// Chromium can put the caret inside a non-editable image. At offset zero
+// type at the end of the previous paragraph, otherwise at the next start.
+// If there's no adjacent editable block on that side, leave the entity intact.
+function insertBesideAtomicBlock(state: EditorState, text: string) {
+  const content = state.getCurrentContent();
+  const selection = state.getSelection();
+  const key = selection.getStartKey();
+  const before = selection.getStartOffset() === 0;
+  const target = before
+    ? content.getBlockBefore(key)
+    : content.getBlockAfter(key);
+  if (!target || target.getType() === BLOCK_TYPE.ATOMIC) return null;
+
+  const offset = before ? target.getLength() : 0;
+  const cursor = selection.merge({
+    anchorKey: target.getKey(),
+    focusKey: target.getKey(),
+    anchorOffset: offset,
+    focusOffset: offset,
+  });
+  const next = Modifier.insertText(
+    content,
+    cursor,
+    text,
+    state.getCurrentInlineStyle(),
+  );
+  return EditorState.push(state, next, "insert-characters");
+}
+
 /**
  * Main component of the Draftail editor.
  * Contains the Draft.js editor instance, and ties together UI and behavior.
@@ -373,13 +437,23 @@ class DraftailEditor extends Component<
   }
 
   componentDidMount() {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
-    this.copySource = registerCopySource(this.editorRef.editor);
+    const { editor } = this.editorRef as DraftEditorRef & {
+      editor: DraftEditor & { editor: HTMLElement };
+    };
+    const copySource = registerCopySource(editor);
+    const element = editor.editor;
+    const onBeforeInput = (event: InputEvent) => handleNativeSpace(this, event);
+    element.addEventListener("beforeinput", onBeforeInput);
+    this.copySource = {
+      unregister() {
+        element.removeEventListener("beforeinput", onBeforeInput);
+        copySource.unregister();
+      },
+    };
   }
 
   componentWillUnmount() {
-    this.copySource.unregister();
+    this.copySource?.unregister();
 
     window.clearTimeout(this.updateTimeout);
   }
@@ -762,6 +836,11 @@ class DraftailEditor extends Component<
 
     if (selection.isCollapsed()) {
       const block = DraftUtils.getSelectedBlock(editorState);
+      if (block.getType() === BLOCK_TYPE.ATOMIC) {
+        const next = insertBesideAtomicBlock(editorState, char);
+        if (next) this.onChange(next);
+        return HANDLED;
+      }
       const startOffset = selection.getStartOffset();
       const text = block.getText();
       const beforeInput = text.slice(0, startOffset);

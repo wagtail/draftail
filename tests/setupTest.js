@@ -1,7 +1,6 @@
-/* eslint-disable no-console */
 import Enzyme from "enzyme";
 import Adapter from "enzyme-adapter-react-16";
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 
 Enzyme.configure({ adapter: new Adapter() });
 

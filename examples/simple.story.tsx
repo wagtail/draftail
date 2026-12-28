@@ -1,4 +1,3 @@
-import { storiesOf } from "@storybook/react";
 import { RawDraftContentState } from "draft-js";
 import React from "react";
 
@@ -11,15 +10,22 @@ const onSave = (content: RawDraftContentState | null) => {
   console.log("saving", content);
   sessionStorage.setItem("content", JSON.stringify(content));
 };
+export default { title: "Draftail" };
 
-storiesOf("Draftail", module).add("Simple", () => (
-  <DraftailEditor
-    rawContentState={initial || null}
-    onSave={onSave}
-    blockTypes={[
-      { type: BLOCK_TYPE.HEADER_THREE },
-      { type: BLOCK_TYPE.UNORDERED_LIST_ITEM },
-    ]}
-    inlineStyles={[{ type: INLINE_STYLE.BOLD }, { type: INLINE_STYLE.ITALIC }]}
-  />
-));
+export const Simple = {
+  name: "Simple",
+  render: () => (
+    <DraftailEditor
+      rawContentState={initial || null}
+      onSave={onSave}
+      blockTypes={[
+        { type: BLOCK_TYPE.HEADER_THREE },
+        { type: BLOCK_TYPE.UNORDERED_LIST_ITEM },
+      ]}
+      inlineStyles={[
+        { type: INLINE_STYLE.BOLD },
+        { type: INLINE_STYLE.ITALIC },
+      ]}
+    />
+  ),
+};

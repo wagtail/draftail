@@ -45,14 +45,16 @@ describe.each`
 
 describe("onPasteLink", () => {
   let editorState: EditorState;
-  let setEditorState: jest.Mock<(state: EditorState) => void>;
+  let setEditorState: import("vitest").Mock<
+    (state: EditorState) => EditorState
+  >;
 
   beforeEach(() => {
     const { contentBlocks } = convertFromHTML("<p>hello</p>");
     const contentState = ContentState.createFromBlockArray(contentBlocks);
     editorState = EditorState.createWithContent(contentState);
 
-    setEditorState = jest.fn((state) => state);
+    setEditorState = vi.fn((state) => state);
   });
 
   it("discards invalid URLs", () => {

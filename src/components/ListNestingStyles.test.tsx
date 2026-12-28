@@ -3,7 +3,7 @@ import { render, cleanup } from "@testing-library/react";
 import ListNestingStyles from "./ListNestingStyles";
 
 // Mock getListNestingStyles
-jest.mock("draftjs-conductor", () => ({
+vi.mock("draftjs-conductor", () => ({
   getListNestingStyles: (max: number) => `.depth-${max} { color: red; }`,
 }));
 
@@ -29,9 +29,11 @@ describe("ListNestingStyles", () => {
     document.adoptedStyleSheets = [];
     // Mock CSSStyleSheet
     mockSheet = {
-      replaceSync: jest.fn(),
+      replaceSync: vi.fn(),
     } as unknown as CSSStyleSheet;
-    window.CSSStyleSheet = jest.fn(() => mockSheet);
+    window.CSSStyleSheet = vi.fn(function () {
+      return mockSheet;
+    });
   });
 
   afterEach(() => {

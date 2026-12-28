@@ -4,68 +4,71 @@
  */
 export {
   default as DraftailEditor,
-  DraftailEditorProps,
-  DraftailEditorState,
+  type DraftailEditorProps,
+  type DraftailEditorState,
 } from "./components/DraftailEditor";
-export { default as Icon, IconProps } from "./components/Icon";
+export { default as Icon, type IconProps } from "./components/Icon";
 export {
   default as Tooltip,
-  TooltipPlacement,
-  TooltipPosition,
-  TooltipProps,
+  type TooltipPlacement,
+  type TooltipPosition,
+  type TooltipProps,
 } from "./components/Tooltip/Tooltip";
 export {
   default as ToolbarButton,
-  ToolbarButtonProps,
+  type ToolbarButtonProps,
 } from "./components/Toolbar/ToolbarButton";
-export { default as Toolbar, ToolbarProps } from "./components/Toolbar/Toolbar";
+export {
+  default as Toolbar,
+  type ToolbarProps,
+} from "./components/Toolbar/Toolbar";
 export {
   default as InlineToolbar,
-  InlineToolbarProps,
+  type InlineToolbarProps,
 } from "./components/Toolbar/InlineToolbar";
 export {
   default as FloatingToolbar,
-  FloatingToolbarProps,
+  type FloatingToolbarProps,
 } from "./components/Toolbar/FloatingToolbar/FloatingToolbar";
 export {
   default as BlockToolbar,
-  BlockToolbarProps,
+  type BlockToolbarProps,
 } from "./components/Toolbar/BlockToolbar/BlockToolbar";
 export {
   default as MetaToolbar,
-  MetaToolbarProps,
+  type MetaToolbarProps,
 } from "./components/Toolbar/MetaToolbar";
 export {
   default as CommandPalette,
-  CommandPaletteProps,
+  type CommandPaletteProps,
 } from "./components/CommandPalette/CommandPalette";
 export { default as DraftUtils } from "./api/DraftUtils";
 export {
   BLOCK_TYPE,
-  BlockType,
+  type BlockType,
   ENTITY_TYPE,
-  EntityType,
+  type EntityType,
   INLINE_STYLE,
-  InlineStyle,
-  KnownFormatType,
-  KeyboardShortcutType,
+  type InlineStyle,
+  type KnownFormatType,
+  type KeyboardShortcutType,
 } from "./api/constants";
 export {
-  IconProp,
-  TextDirectionality,
-  Control,
-  BoolControl,
-  BlockTypeControl,
-  InlineStyleControl,
-  EntityTypeControl,
-  EntitySourceProps,
-  EntityDecoratorProps,
-  EntityBlockProps,
-  ControlComponentProps,
-  ControlControl,
-  LegacyControlControl,
-  CommandControl,
-  CommandCategory,
+  type IconProp,
+  type TextDirectionality,
+  type Control,
+  type BoolControl,
+  type BlockTypeControl,
+  type InlineStyleControl,
+  type EntityTypeControl,
+  type EntitySourceProps,
+  type EntityDecoratorProps,
+  type EntityBlockProps,
+  type ControlComponentProps,
+  type ControlControl,
+  type LegacyControlControl,
+  type CommandControl,
+  type CommandCategory,
 } from "./api/types";
 
 // Expose methods from draftjs-conductor directly for users of Draftail.

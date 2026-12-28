@@ -1,4 +1,3 @@
-import { storiesOf } from "@storybook/react";
 import React, { Component, useState } from "react";
 
 import { BlockToolbar, InlineToolbar, MetaToolbar } from "../src";
@@ -13,11 +12,11 @@ import {
 
 import EditorWrapper from "./components/EditorWrapper";
 import CharCount from "./components/CharCount";
+export default { title: "Tests" };
 
-storiesOf("Tests", module)
-  // Add a decorator rendering story as a component for hooks support.
-  .addDecorator((Story) => <Story />)
-  .add("Unmount", () => {
+export const Unmount = {
+  name: "Unmount",
+  render: () => {
     class UnmountTest extends Component<
       Record<string, never>,
       { count: number }
@@ -83,8 +82,12 @@ storiesOf("Tests", module)
     }
 
     return <UnmountWrapper />;
-  })
-  .add("Copy-paste", () => (
+  },
+};
+
+export const CopyPaste = {
+  name: "Copy-paste",
+  render: () => (
     <div>
       <h2>Test editor</h2>
       <div className="example">
@@ -167,8 +170,12 @@ storiesOf("Tests", module)
         <input type="text" placeholder="A plain-HTML input 😄" />
       </label>
     </div>
-  ))
-  .add("Disable editing", () => {
+  ),
+};
+
+export const DisableEditing = {
+  name: "Disable editing",
+  render: () => {
     const [readOnly, setReadOnly] = useState(false);
     return (
       <>
@@ -183,8 +190,12 @@ storiesOf("Tests", module)
         </button>
       </>
     );
-  })
-  .add("Integration", () => (
+  },
+};
+
+export const Integration = {
+  name: "Integration",
+  render: () => (
     <main>
       <p id="integration-editor">Integration tests</p>
       <EditorWrapper
@@ -205,10 +216,10 @@ storiesOf("Tests", module)
           ENTITY_CONTROL.DOCUMENT,
         ]}
         blockTypes={[
-          BLOCK_CONTROL.HEADER_TWO,
-          BLOCK_CONTROL.HEADER_THREE,
-          BLOCK_CONTROL.HEADER_FOUR,
-          BLOCK_CONTROL.HEADER_FIVE,
+          { ...BLOCK_CONTROL.HEADER_TWO, description: "H2 (Heading 2)" },
+          { ...BLOCK_CONTROL.HEADER_THREE, description: "H3 (Heading 3)" },
+          { ...BLOCK_CONTROL.HEADER_FOUR, description: "H4 (Heading 4)" },
+          { ...BLOCK_CONTROL.HEADER_FIVE, description: "H5 (Heading 5)" },
           BLOCK_CONTROL.UNORDERED_LIST_ITEM,
           BLOCK_CONTROL.ORDERED_LIST_ITEM,
         ]}
@@ -227,4 +238,5 @@ storiesOf("Tests", module)
         bottomToolbar={MetaToolbar}
       />
     </main>
-  ));
+  ),
+};

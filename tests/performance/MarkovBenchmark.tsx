@@ -31,7 +31,12 @@ export const benchmarkProps = {
 };
 
 const MarkovBenchmark = ({ id }: { id: number }) => (
-  <DraftailEditor rawContentState={contentStates[id]} {...benchmarkProps} />
+  <DraftailEditor
+    rawContentState={
+      contentStates[id] as import("draft-js").RawDraftContentState
+    }
+    {...benchmarkProps}
+  />
 );
 
 export default MarkovBenchmark;

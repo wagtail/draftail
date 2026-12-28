@@ -1,4 +1,3 @@
-import { storiesOf } from "@storybook/react";
 import React, { useState } from "react";
 import { convertFromHTML, convertToHTML } from "draft-convert";
 import {
@@ -40,11 +39,11 @@ import PrismDecorator from "./components/PrismDecorator";
 import ReadingTime from "./components/ReadingTime";
 import CharCount from "./components/CharCount";
 import BlockPicker from "./components/BlockPicker";
+export default { title: "Docs" };
 
-storiesOf("Docs", module)
-  // Add a decorator rendering story as a component for hooks support.
-  .addDecorator((Story) => <Story />)
-  .add("Built-in formats", () => (
+export const BuiltInFormats = {
+  name: "Built-in formats",
+  render: () => (
     <EditorWrapper
       id="docs-built-in-formats"
       stripPastedStyles={false}
@@ -56,8 +55,12 @@ storiesOf("Docs", module)
       blockTypes={Object.values(BLOCK_CONTROL)}
       inlineStyles={Object.values(INLINE_CONTROL)}
     />
-  ))
-  .add("Inline styles", () => (
+  ),
+};
+
+export const InlineStyles = {
+  name: "Inline styles",
+  render: () => (
     <EditorWrapper
       id="docs-inline-styles"
       rawContentState={
@@ -95,8 +98,12 @@ storiesOf("Docs", module)
         },
       ]}
     />
-  ))
-  .add("Blocks", () => (
+  ),
+};
+
+export const Blocks = {
+  name: "Blocks",
+  render: () => (
     <EditorWrapper
       id="docs-blocks"
       rawContentState={
@@ -123,8 +130,12 @@ storiesOf("Docs", module)
         },
       ]}
     />
-  ))
-  .add("Entities", () => (
+  ),
+};
+
+export const Entities = {
+  name: "Entities",
+  render: () => (
     <EditorWrapper
       id="docs-entities"
       rawContentState={
@@ -175,8 +186,12 @@ storiesOf("Docs", module)
       stripPastedStyles={false}
       entityTypes={[ENTITY_CONTROL.LINK, ENTITY_CONTROL.IMAGE]}
     />
-  ))
-  .add("Decorators", () => (
+  ),
+};
+
+export const Decorators = {
+  name: "Decorators",
+  render: () => (
     <EditorWrapper
       id="docs-decorators"
       rawContentState={
@@ -215,8 +230,12 @@ storiesOf("Docs", module)
         new PrismDecorator({ defaultLanguage: "javascript" }),
       ]}
     />
-  ))
-  .add("Controls", () => (
+  ),
+};
+
+export const Controls = {
+  name: "Controls",
+  render: () => (
     <EditorWrapper
       id="docs-controls"
       rawContentState={
@@ -253,8 +272,12 @@ storiesOf("Docs", module)
         },
       ]}
     />
-  ))
-  .add("UI theming", () => (
+  ),
+};
+
+export const UITheming = {
+  name: "UI theming",
+  render: () => (
     <div className="docs-ui-theming">
       <EditorWrapper
         id="docs-ui-theming"
@@ -276,8 +299,12 @@ storiesOf("Docs", module)
         ]}
       />
     </div>
-  ))
-  .add("RTL support", () => (
+  ),
+};
+
+export const RTLSupport = {
+  name: "RTL support",
+  render: () => (
     <div className="docs-rtl-support" dir="rtl">
       <EditorWrapper
         id="docs-rtl-support"
@@ -386,8 +413,12 @@ storiesOf("Docs", module)
         )}
       />
     </div>
-  ))
-  .add("No toolbar", () => (
+  ),
+};
+
+export const NoToolbar = {
+  name: "No toolbar",
+  render: () => (
     <div className="no-toolbar">
       <EditorWrapper
         id="no-toolbar"
@@ -413,8 +444,12 @@ storiesOf("Docs", module)
         topToolbar={null}
       />
     </div>
-  ))
-  .add("Floating toolbars", () => {
+  ),
+};
+
+export const FloatingToolbars = {
+  name: "Floating toolbars",
+  render: () => {
     const commands = [
       {
         label: "Block formats",
@@ -547,8 +582,12 @@ storiesOf("Docs", module)
         />
       </div>
     );
-  })
-  .add("Custom toolbars", () => (
+  },
+};
+
+export const CustomToolbars = {
+  name: "Custom toolbars",
+  render: () => (
     <div className="docs-custom-toolbars">
       <EditorWrapper
         id="custom-toolbars"
@@ -597,8 +636,12 @@ storiesOf("Docs", module)
         )}
       />
     </div>
-  ))
-  .add("Icons", () => (
+  ),
+};
+
+export const Icons = {
+  name: "Icons",
+  render: () => (
     <EditorWrapper
       id="docs-icons"
       rawContentState={
@@ -626,8 +669,12 @@ storiesOf("Docs", module)
         icon: REDO_ICON,
       }}
     />
-  ))
-  .add("i18n", () => (
+  ),
+};
+
+export const I18n = {
+  name: "i18n",
+  render: () => (
     <EditorWrapper
       id="docs-i18n"
       rawContentState={
@@ -662,8 +709,12 @@ storiesOf("Docs", module)
         },
       ]}
     />
-  ))
-  .add("HTML conversion", () => {
+  ),
+};
+
+export const HTMLConversion = {
+  name: "HTML conversion",
+  render: () => {
     const content = `
     <p>This editor demonstrates <strong>HTML import and export</strong>.</p>
     <hr/>
@@ -752,8 +803,12 @@ storiesOf("Docs", module)
         entityTypes={[ENTITY_CONTROL.LINK, ENTITY_CONTROL.IMAGE]}
       />
     );
-  })
-  .add("Single-line", () => (
+  },
+};
+
+export const SingleLine = {
+  name: "Single-line",
+  render: () => (
     <EditorWrapper
       id="single-line"
       inlineStyles={[INLINE_CONTROL.BOLD, INLINE_CONTROL.ITALIC]}
@@ -762,8 +817,12 @@ storiesOf("Docs", module)
       multiline={false}
       stripPastedStyles={false}
     />
-  ))
-  .add("Form validation", () => (
+  ),
+};
+
+export const FormValidation = {
+  name: "Form validation",
+  render: () => (
     <Formik
       initialValues={
         { content: null } as { content: RawDraftContentState | null }
@@ -806,8 +865,12 @@ storiesOf("Docs", module)
         </form>
       )}
     </Formik>
-  ))
-  .add("Controlled component", () => {
+  ),
+};
+
+export const ControlledComponent = {
+  name: "Controlled component",
+  render: () => {
     const [editorState, setEditorState] = useState(EditorState.createEmpty());
     return (
       <EditorWrapper
@@ -819,4 +882,5 @@ storiesOf("Docs", module)
         inlineStyles={[INLINE_CONTROL.BOLD]}
       />
     );
-  });
+  },
+};

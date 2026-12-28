@@ -28,8 +28,8 @@ describe("ToolbarButton", () => {
   });
 
   it("#onClick", () => {
-    const onClick = jest.fn();
-    const event = { preventDefault: jest.fn() };
+    const onClick = vi.fn();
+    const event = { preventDefault: vi.fn() };
     shallow(<ToolbarButton onClick={onClick} />).simulate("mousedown", event);
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(event.preventDefault).toHaveBeenCalledTimes(1);
@@ -40,7 +40,7 @@ describe("ToolbarButton", () => {
     expect(wrapper.state("showTooltipOnHover")).toBe(true);
 
     wrapper.simulate("mousedown", {
-      preventDefault: jest.fn(),
+      preventDefault: vi.fn(),
     });
     expect(wrapper.state("showTooltipOnHover")).toBe(false);
 

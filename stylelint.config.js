@@ -1,6 +1,15 @@
 module.exports = {
-  // https://github.com/torchbox/stylelint-config-torchbox
-  extends: "stylelint-config-torchbox",
+  extends: "@wagtail/stylelint-config-wagtail",
+  overrides: [
+    {
+      files: ["examples/utils/_forms.scss"],
+      rules: { "nesting-selector-no-missing-scoping-root": null },
+    },
+    {
+      files: ["src/components/**/{ToolbarTooltip,Tooltip}.scss"],
+      rules: { "selector-disallowed-list": null },
+    },
+  ],
   rules: {
     "property-disallowed-list": [
       // Disallow positioning with physical properties. Use logical ones instead.
@@ -10,6 +19,8 @@ module.exports = {
       "/clear/",
     ],
     "selector-class-pattern": null,
+    "scss/selector-class-pattern": null,
+    "scss/selector-no-union-class-name": null,
     "declaration-property-value-allowed-list": {
       // Only allow logical values.
       "text-align": ["start", "end", "center"],

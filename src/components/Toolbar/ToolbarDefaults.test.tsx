@@ -200,7 +200,7 @@ describe("ToolbarDefaults", () => {
     expect(wrapper.find("ToolbarButton").prop("label")).toBe(null);
   });
 
-  it.skip("button label overrides", () => {
+  it("button label overrides", () => {
     const wrapper = mount(
       <ToolbarDefaults
         {...mockProps}
@@ -215,7 +215,7 @@ describe("ToolbarDefaults", () => {
     expect(wrapper.find("ToolbarButton").prop("label")).toBe("Format as bold");
   });
 
-  it.skip("custom button without label nor icon", () => {
+  it("custom button without label nor icon", () => {
     const wrapper = mount(
       <ToolbarDefaults
         {...mockProps}
@@ -241,7 +241,7 @@ describe("ToolbarDefaults", () => {
     expect(wrapper.find("ToolbarButton").exists()).toBe(false);
   });
 
-  it.skip("built-in button with empty label", () => {
+  it("built-in button with empty label", () => {
     const wrapper = mount(
       <ToolbarDefaults
         {...mockProps}
@@ -270,7 +270,7 @@ describe("ToolbarDefaults", () => {
     expect(wrapper.find("ToolbarButton").exists()).toBe(false);
   });
 
-  it.skip("built-in button with null label", () => {
+  it("built-in button with null label", () => {
     const wrapper = mount(
       <ToolbarDefaults
         {...mockProps}

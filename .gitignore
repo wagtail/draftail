@@ -94,7 +94,7 @@ lib64
 .env
 webpack-stats.html
 
-# jest-image-snapshot diffs
+# Browser screenshot diffs
 __diff_output__
 
 public/*.css
@@ -107,3 +107,4 @@ public/package.txt
 public/benchmark.txt
 public/size.txt
 storybook-static
+.hegel/

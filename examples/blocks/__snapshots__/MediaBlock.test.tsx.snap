@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`MediaBlock isLoading 1`] = `
+exports[`MediaBlock > isLoading 1`] = `
 <button
   aria-label="desc: test"
   className="MediaBlock MediaBlock--loading"
@@ -26,7 +26,7 @@ exports[`MediaBlock isLoading 1`] = `
 </button>
 `;
 
-exports[`MediaBlock renders 1`] = `
+exports[`MediaBlock > renders 1`] = `
 <button
   aria-label="desc: test"
   className="MediaBlock"

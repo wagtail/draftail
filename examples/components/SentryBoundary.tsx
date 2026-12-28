@@ -41,7 +41,7 @@ class SentryBoundary extends Component<Props, State> {
     const { children } = this.props;
     const { reloads, error } = this.state;
     return error ? (
-      <div className="editor">
+      <div className="editor" data-error={error.message}>
         <div className="editor__toolbar">
           <div className="toolbar-group">
             <button
