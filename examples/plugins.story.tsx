@@ -1,4 +1,3 @@
-import { storiesOf } from "@storybook/react";
 import React, { Component } from "react";
 import { RawDraftContentState } from "draft-js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -24,9 +23,11 @@ const focusPlugin = createFocusPlugin({ focusableBlocks: ["section-break"] });
 const sectionBreak = sectionBreakPlugin({
   decorator: composeDecorators(focusPlugin.decorator),
 });
+export default { title: "Plugins" };
 
-storiesOf("Plugins", module)
-  .add("Linkify", () => (
+export const Linkify = {
+  name: "Linkify",
+  render: () => (
     <EditorWrapper
       id="linkify"
       rawContentState={
@@ -46,8 +47,12 @@ storiesOf("Plugins", module)
       entityTypes={[ENTITY_CONTROL.LINK]}
       plugins={[linkify]}
     />
-  ))
-  .add("Auto-embed", () => (
+  ),
+};
+
+export const AutoEmbed = {
+  name: "Auto-embed",
+  render: () => (
     <EditorWrapper
       id="auto-embed"
       rawContentState={
@@ -97,8 +102,12 @@ storiesOf("Plugins", module)
       entityTypes={[ENTITY_CONTROL.LINK, ENTITY_CONTROL.EMBED]}
       plugins={[autoEmbed, linkify]}
     />
-  ))
-  .add("Actions", () => (
+  ),
+};
+
+export const Actions = {
+  name: "Actions",
+  render: () => (
     <EditorWrapper
       id="actions"
       rawContentState={
@@ -131,8 +140,12 @@ storiesOf("Plugins", module)
       entityTypes={[ENTITY_CONTROL.LINK]}
       plugins={[linkify, actionBlock]}
     />
-  ))
-  .add("Section break", () => (
+  ),
+};
+
+export const SectionBreak = {
+  name: "Section break",
+  render: () => (
     <EditorWrapper
       id="section-break"
       inlineStyles={[INLINE_CONTROL.BOLD]}
@@ -149,7 +162,8 @@ storiesOf("Plugins", module)
       ]}
       plugins={[focusPlugin, sectionBreak]}
     />
-  ));
+  ),
+};
 
 class EmojiStory extends Component<
   Record<string, never>,
@@ -213,5 +227,4 @@ class EmojiStory extends Component<
     );
   }
 }
-
-storiesOf("Plugins", module).add("Emoji", () => <EmojiStory />);
+export const Emoji = { name: "Emoji", render: () => <EmojiStory /> };
