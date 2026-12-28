@@ -4,7 +4,6 @@
 
 // Code initially taken from Balloon.css
 // See https://github.com/kazzkiq/balloon.css.
-//
 // Variables
 // -----------------------------------------
 
@@ -21,7 +20,6 @@ $balloon-transition-duration: $draftail-toolbar-tooltip-duration;
 $balloon-transition-delay: $draftail-toolbar-tooltip-delay;
 $balloon-font-size: 0.875em;
 
-//
 // Mixins
 // -----------------------------------------
 
@@ -79,10 +77,8 @@ $balloon-font-size: 0.875em;
   }
 }
 
-//
 // Styles
 // -----------------------------------------
-
 [data-draftail-balloon] {
   position: relative;
 

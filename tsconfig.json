@@ -8,7 +8,8 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    "types": ["node", "vitest/globals", "@testing-library/jest-dom/vitest"],
     "resolveJsonModule": true,
     "noEmit": true,
     "outDir": "dist",
@@ -16,5 +17,11 @@
     "noFallthroughCasesInSwitch": true,
     "lib": ["dom", "dom.iterable", "esnext"]
   },
-  "include": ["src", "examples"]
+  "include": [
+    "src",
+    "examples",
+    "tests/integration/*.ts",
+    "vite.config.ts",
+    ".storybook/main.ts"
+  ]
 }

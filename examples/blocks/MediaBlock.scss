@@ -10,7 +10,6 @@
     outline: none;
   }
   // stylelint-enable
-
   &__icon-wrapper {
     position: absolute;
     top: 0;
@@ -73,6 +72,7 @@
   0% {
     background-position: -468px 0;
   }
+
   100% {
     background-position: 468px 0;
   }

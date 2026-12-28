@@ -7,7 +7,7 @@ export interface IconProps {
   className?: string | null;
 }
 
-export { IconProp };
+export type { IconProp };
 
 /**
  * Icon as SVG element. Can optionally render a React element instead.

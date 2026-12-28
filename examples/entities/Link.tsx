@@ -55,7 +55,8 @@ const Link = ({
  * See https://docs.djangoproject.com/en/4.0/_modules/django/core/validators/#EmailValidator.
  */
 const djangoUserRegex =
-  /(^[-!#$%&'*+/=?^_`{}|~0-9A-Z]+(\.[-!#$%&'*+/=?^_`{}|~0-9A-Z]+)*$|^"([\001-\010\013\014\016-\037!#-[\]-\177]|\\[\001-\011\013\014\016-\177])*"$)/i;
+  // oxlint-disable-next-line no-control-regex -- Django allows quoted control characters.
+  /(^[-!#$%&'*+/=?^_`{}|~0-9A-Z]+(\.[-!#$%&'*+/=?^_`{}|~0-9A-Z]+)*$|^"([\x01-\x08\x0b\x0c\x0e-\x1f!#-[\]-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*"$)/i;
 // Compared to Django, changed to remove the end-of-domain `-` check that was done with a negative lookbehind `(?<!-)` (unsupported in Safari), and disallow all TLD hyphens instead.
 // const djangoDomainRegex = /((?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+)(?:[A-Z0-9-]{2,63}(?<!-))$/i;
 const djangoDomainRegex =
@@ -78,7 +79,7 @@ export const getValidLinkURL = (
     if (schemes.includes(url.protocol)) {
       return text;
     }
-  } catch (e) {
+  } catch {
     return false;
   }
 

@@ -44,9 +44,8 @@ $spacing-modal: 0.5rem;
 .modal__overlay {
   position: fixed;
   top: 0;
-  inset-inline-end: 0;
+  inset-inline: 0 0;
   bottom: 0;
-  inset-inline-start: 0;
   background-color: $color-bg-modal__overlay;
   z-index: $modal__overlay-z-index;
   cursor: pointer;

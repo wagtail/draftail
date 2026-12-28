@@ -106,8 +106,7 @@
 .#{$DRAFTAIL}Tooltip__backdrop {
   position: relative;
   top: 0;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
+  inset-inline: 0 0;
   bottom: 0;
   background-color: rgba(0, 0, 0, 0);
   transition: background-color $draftail-toolbar-tooltip-duration 0s;

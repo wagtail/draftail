@@ -19,7 +19,7 @@ export interface ComboBoxItem {
   render?: (props: { option: ComboBoxItem }) => JSX.Element;
 }
 
-export { UseComboboxStateChange };
+export type { UseComboboxStateChange };
 
 export type ComboBoxStateChange = UseComboboxStateChange<ComboBoxItem>;
 
