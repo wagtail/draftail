@@ -78,6 +78,43 @@ describe("DraftailEditor", () => {
     expect(typedMount(<DraftailEditor />).instance().editorRef).toBeDefined();
   });
 
+  it("only intercepts direct space input in editable empty blocks", () => {
+    const wrapper = typedMount(<DraftailEditor />);
+    const editor = wrapper.instance();
+    const box = wrapper.getDOMNode().querySelector('[contenteditable="true"]')!;
+    const insert = (options: InputEventInit = {}) => {
+      const event = new InputEvent("beforeinput", {
+        cancelable: true,
+        inputType: "insertText",
+        data: " ",
+        ...options,
+      });
+      box.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    expect(insert({ data: "x" })).toBe(false);
+    expect(insert({ inputType: "insertFromPaste" })).toBe(false);
+    expect(insert({ cancelable: false })).toBe(false);
+    expect(insert({ isComposing: true })).toBe(false);
+    wrapper.setProps({ readOnly: true });
+    expect(insert()).toBe(false);
+    wrapper.setProps({ readOnly: false });
+    wrapper.setState({ readOnlyState: true });
+    expect(insert()).toBe(false);
+    wrapper.setState({ readOnlyState: false });
+
+    expect(insert()).toBe(true);
+    const state = editor.getEditorState();
+    expect(state.getCurrentContent().getPlainText()).toBe(" ");
+    expect(state.getSelection().getStartOffset()).toBe(1);
+    expect(insert()).toBe(false);
+    editor.onChange(EditorState.undo(state));
+    expect(editor.getEditorState().getCurrentContent().hasText()).toBe(false);
+    wrapper.unmount();
+    expect(insert()).toBe(false);
+  });
+
   describe("readOnly", () => {
     it("readOnly state", () => {
       expect(
