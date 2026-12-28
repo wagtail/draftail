@@ -1244,65 +1244,56 @@ describe("DraftailEditor", () => {
       ],
     };
 
-    let toggleLink: import("vitest").MockInstance;
-    let getEntitySelection: import("vitest").MockInstance;
-
-    beforeEach(() => {
-      EditorState.push = vi.fn((e) => e);
-      toggleLink = vi.spyOn(RichUtils, "toggleLink");
-      getEntitySelection = vi
-        .spyOn(DraftUtils, "getEntitySelection")
-        .mockImplementation((editorState) => editorState.getSelection());
-      DraftUtils.getEntitySelection = vi.fn();
-      DraftUtils.removeBlockEntity = vi.fn();
-    });
-
-    afterEach(() => {
-      toggleLink.mockRestore();
-      getEntitySelection.mockRestore();
-    });
-
-    it.skip("works", () => {
+    it("removes an inline link without removing its text", () => {
       const wrapper = shallowNoLifecycle(
         <DraftailEditor
           rawContentState={rawContentState}
+          entityTypes={[{ type: ENTITY_TYPE.LINK, source: () => <div /> }]}
+        />,
+      );
+      const editor = wrapper.instance();
+      const block = editor.getEditorState().getCurrentContent().getFirstBlock();
+      const key = block.getEntityAt(0);
+      assert.isString(key);
+      editor.onRemoveEntity(key);
+
+      const updated = editor
+        .getEditorState()
+        .getCurrentContent()
+        .getFirstBlock();
+      expect(updated.getText()).toBe("test");
+      expect(updated.getEntityAt(0)).toBeNull();
+      expect(updated.getEntityAt(3)).toBeNull();
+    });
+
+    it("resets an atomic block when its entity is removed", () => {
+      const wrapper = shallowNoLifecycle(
+        <DraftailEditor
+          rawContentState={{
+            ...rawContentState,
+            blocks: [{ ...rawContentState.blocks[0], type: "atomic" }],
+          }}
           entityTypes={[
             {
               type: ENTITY_TYPE.LINK,
-              source: () => <div>Test</div>,
+              source: () => <div />,
+              block: () => <div />,
             },
           ]}
         />,
       );
+      const editor = wrapper.instance();
+      const block = editor.getEditorState().getCurrentContent().getFirstBlock();
+      const key = block.getEntityAt(0);
+      assert.isString(key);
+      editor.onRemoveEntity(key, block.getKey());
 
-      wrapper.instance().onChange = vi.fn();
-      wrapper.instance().onRemoveEntity("1");
-
-      expect(toggleLink).toHaveBeenCalled();
-      expect(EditorState.push).not.toHaveBeenCalled();
-      expect(wrapper.instance().onChange).toHaveBeenCalled();
-    });
-
-    it("block", () => {
-      const wrapper = shallowNoLifecycle(
-        <DraftailEditor
-          rawContentState={rawContentState}
-          entityTypes={[
-            {
-              type: ENTITY_TYPE.LINK,
-              source: () => <b>a</b>,
-              block: () => <b>a</b>,
-            },
-          ]}
-        />,
-      );
-
-      wrapper.instance().onChange = vi.fn();
-      wrapper.instance().onRemoveEntity("1", "b3kdk");
-
-      expect(RichUtils.toggleLink).not.toHaveBeenCalled();
-      expect(DraftUtils.removeBlockEntity).toHaveBeenCalled();
-      expect(wrapper.instance().onChange).toHaveBeenCalled();
+      const updated = editor
+        .getEditorState()
+        .getCurrentContent()
+        .getFirstBlock();
+      expect(updated.getText()).toBe("");
+      expect(updated.getType()).toBe("unstyled");
     });
   });
 
@@ -1607,22 +1598,24 @@ describe("DraftailEditor", () => {
         vi.useFakeTimers();
       });
 
-      it.skip("empty", () => {
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it("unlocks and refocuses the editor after completing a source", () => {
         const wrapper = typedMount(<DraftailEditor />);
+        const editor = wrapper.instance();
+        const focus = vi.spyOn(editor, "focus").mockImplementation(() => {});
+        wrapper.setState({ readOnlyState: true });
 
-        wrapper.instance().onCompleteSource(EditorState.createEmpty());
+        editor.onCompleteSource(EditorState.createEmpty());
 
-        expect(wrapper.state("sourceOptions")).toBe(null);
-        vi.runOnlyPendingTimers();
+        expect(wrapper.state("sourceOptions")).toBeNull();
+        expect(focus).not.toHaveBeenCalled();
+        vi.runAllTimers();
         expect(wrapper.state("readOnlyState")).toBe(false);
-
-        const focus = vi.fn();
-        const instance = wrapper.instance();
-        if (instance.editorRef) {
-          instance.editorRef.focus = focus;
-        }
-        vi.runOnlyPendingTimers();
-        expect(focus).toHaveBeenCalled();
+        expect(focus).toHaveBeenCalledOnce();
+        wrapper.unmount();
       });
 
       it("works", () => {
