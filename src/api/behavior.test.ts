@@ -1,6 +1,7 @@
 import { List, Repeat } from "immutable";
 import { EditorState, CharacterMetadata, ContentBlock } from "draft-js";
 
+import { filterEditorState } from "draftjs-filters";
 import React from "react";
 import behavior from "./behavior";
 import {
@@ -12,7 +13,7 @@ import {
 } from "./constants";
 import { EntityTypeControl } from "./types";
 
-const DraftFilters = require("draftjs-filters");
+vi.mock("draftjs-filters", { spy: true });
 
 describe("behavior", () => {
   describe("#getBlockRenderMap", () => {
@@ -646,11 +647,7 @@ describe("behavior", () => {
 
   describe("#filterPaste", () => {
     beforeEach(() => {
-      vi.spyOn(DraftFilters, "filterEditorState");
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
+      vi.mocked(filterEditorState).mockClear();
     });
 
     it("works", () => {
@@ -665,7 +662,7 @@ describe("behavior", () => {
         },
         EditorState.createEmpty(),
       );
-      expect(DraftFilters.filterEditorState).toHaveBeenCalledWith(
+      expect(filterEditorState).toHaveBeenCalledWith(
         expect.objectContaining({
           whitespacedCharacters: ["\t", "📷", "\n"],
         }),
@@ -685,7 +682,7 @@ describe("behavior", () => {
         },
         EditorState.createEmpty(),
       );
-      expect(DraftFilters.filterEditorState).toHaveBeenCalledWith(
+      expect(filterEditorState).toHaveBeenCalledWith(
         expect.objectContaining({
           entities: [
             {
@@ -709,7 +706,7 @@ describe("behavior", () => {
         },
         EditorState.createEmpty(),
       );
-      expect(DraftFilters.filterEditorState).toHaveBeenCalledWith(
+      expect(filterEditorState).toHaveBeenCalledWith(
         expect.objectContaining({
           whitespacedCharacters: ["\t", "📷"],
         }),

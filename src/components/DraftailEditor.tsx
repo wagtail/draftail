@@ -379,7 +379,7 @@ class DraftailEditor extends Component<
   }
 
   componentWillUnmount() {
-    this.copySource.unregister();
+    this.copySource?.unregister();
 
     window.clearTimeout(this.updateTimeout);
   }

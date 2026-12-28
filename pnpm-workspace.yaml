@@ -9,6 +9,10 @@ allowBuilds:
   koffi: true
   "@parcel/watcher": true
 packageExtensions:
+  # Filters imports Immutable.js at runtime but only lists it as a dev dependency.
+  draftjs-filters@3.0.3:
+    dependencies:
+      immutable: "~3.7.6"
   # Formik 1's declarations extend React.Component from the React 16 types.
   formik@1:
     dependencies:

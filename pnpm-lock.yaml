@@ -167,7 +167,7 @@ overrides:
   '@types/react': ^16.14.26
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
 
-packageExtensionsChecksum: sha256-0+wJpsSbt03rUwsTB+J/3t6MBxSVIlc0IRgwotpSxZE=
+packageExtensionsChecksum: sha256-i3uTEp7V/eZFd8OnzmedIfK7+ZTnvoKp7j7hHQ0Lq8g=
 
 importers:
 
@@ -186,11 +186,11 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(draft-js@0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0))(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
       draftjs-conductor:
-        specifier: ^3.0.0
-        version: 3.0.0(draft-js@0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0))
-      draftjs-filters:
         specifier: ^3.0.1
         version: 3.0.1(draft-js@0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0))
+      draftjs-filters:
+        specifier: ^3.0.3
+        version: 3.0.3(draft-js@0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0))
     devDependencies:
       '@storybook/react-vite':
         specifier: 10.6.11
@@ -2313,13 +2313,13 @@ packages:
       react: ^0.14.0 || ^15.0.0-rc || ^16.0.0-rc || ^16.0.0
       react-dom: ^0.14.0 || ^15.0.0-rc || ^16.0.0-rc || ^16.0.0
 
-  draftjs-conductor@3.0.0:
-    resolution: {integrity: sha512-OjFRwOT41IVKUvdOC/jnLl9CYMP8mVbonVh5MS9Ud2LGOhllWFFFqz90uc9vUAh3DPMHe5iMFGSqXUSW6a5PFw==}
+  draftjs-conductor@3.0.1:
+    resolution: {integrity: sha512-nxcZZdoY7dnjul3pvSF+q8pJ2MmKpOwzuD+Wn5jyi6OKsU07evFDb9L9IwVPw5BDY7qtrP6vrG+1YXi5tdMspQ==}
     peerDependencies:
       draft-js: ^0.10.4 || ^0.11.0 || ^0.12.0
 
-  draftjs-filters@3.0.1:
-    resolution: {integrity: sha512-sms/ACV6w/dc/mRkmrBw6o0+lxE8SevRg+5k31Y/FJIYf+ALVKGltcVixEwh5XSYVgddjHkMJoC4hmx1m6Fcxg==}
+  draftjs-filters@3.0.3:
+    resolution: {integrity: sha512-Uem1NdE2KoCQ1cBKYy5u5jG5S+ZMbDIwDcqtpPh8epSZejHwV+hZVGYYJPJl42FdyPqgpM+EzZzbStim0fxIfw==}
     peerDependencies:
       draft-js: ^0.10.4 || ^0.11.0 || ^0.12.0
 
@@ -5588,13 +5588,14 @@ snapshots:
       react: 16.14.0
       react-dom: 16.14.0(react@16.14.0)
 
-  draftjs-conductor@3.0.0(draft-js@0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)):
+  draftjs-conductor@3.0.1(draft-js@0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)):
     dependencies:
       draft-js: 0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
 
-  draftjs-filters@3.0.1(draft-js@0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)):
+  draftjs-filters@3.0.3(draft-js@0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)):
     dependencies:
       draft-js: 0.10.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
+      immutable: 3.7.6
 
   dunder-proto@1.0.1:
     dependencies:

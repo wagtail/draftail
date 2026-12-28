@@ -46,8 +46,8 @@
     "decorate-component-with-props": "^1.0.2",
     "downshift": "^7.0.4 || ^8.5.0 || ^9.0.0",
     "draft-js-plugins-editor": "^2.1.1",
-    "draftjs-conductor": "^3.0.0",
-    "draftjs-filters": "^3.0.1"
+    "draftjs-conductor": "^3.0.1",
+    "draftjs-filters": "^3.0.3"
   },
   "devDependencies": {
     "@storybook/react-vite": "10.6.11",
